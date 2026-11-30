@@ -10,11 +10,13 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <TooltipProvider delay={150}>
-      <SidebarProvider className="min-h-svh bg-background">
+      <SidebarProvider className="h-svh max-h-svh overflow-hidden bg-background">
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="min-h-0 overflow-hidden">
           <SiteHeader />
-          <div className="flex flex-1 flex-col">{children}</div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {children}
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

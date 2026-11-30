@@ -1,0 +1,3923 @@
+{
+  "dataset_name": "talune-rag-golden-v1",
+  "version": 1,
+  "description": "Golden RAG evaluation set for the Talune notebook app. Cases authored by hand against sources extracted with the app's own PDF pipeline (unpdf mergePages + normalizeExtractedText) and chunked with the app's own splitter (RecursiveCharacterTextSplitter, chunkSize=1000, chunkOverlap=150). chunk ids are `<sourceKey>_<chunkIndex>`, matching the app's `<sourceId>_<chunkIndex>` Pinecone ids. Evidence spans are verbatim substrings of the normalized source text. 'expected_chunks' = chunks that MUST be retrieved to answer (ground truth); 'actual_chunks' is filled in by the eval harness with what the real pipeline retrieved.",
+  "chunking": {
+    "chunkSize": 1000,
+    "chunkOverlap": 150,
+    "splitter": "RecursiveCharacterTextSplitter",
+    "retrievalTopK": 4
+  },
+  "test_users": [
+    {
+      "id": "test-user-real-app",
+      "name": "M.MUSTAFA MUBASHIR (real account in this app)",
+      "profile": "The single existing user in the Talune database; workspace 'testing'; has uploaded one FILE source 'Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf' (READY, 12 Pinecone chunks).",
+      "workspaceId": "cmwz0a9pg00001wuh32wyg6nk",
+      "workspaceTitle": "testing",
+      "sourceIds": [
+        "cmwz0dfla00021wuhek1u10jf"
+      ],
+      "appChecksRealNamespace": true
+    },
+    {
+      "id": "test-user-short-doc",
+      "name": "Notebook user who uploaded a short 1-page PDF",
+      "profile": "Uploads small documents; asks factual lookups; expects refusal when the doc lacks the answer.",
+      "sources": [
+        "eval-profile"
+      ]
+    },
+    {
+      "id": "test-user-long-doc",
+      "name": "Notebook user who uploaded a large, dense PDF",
+      "profile": "Uploads a big marketing page; asks numeric/synthesis questions spanning sections; checks citations.",
+      "sources": [
+        "eval-solar"
+      ]
+    },
+    {
+      "id": "test-user-multi-source",
+      "name": "Notebook user with several sources selected",
+      "profile": "Keeps multiple sources selected; expects source filtering and no cross-contamination.",
+      "sources": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "key": "eval-profile",
+      "title": "Profile.pdf",
+      "kind": "PDF (1 page)",
+      "origin": "G:\\agentic-engineering\\ai-engineering\\data\\Profile.pdf",
+      "normalizedChars": 1043,
+      "chunkCount": 2,
+      "chunks": [
+        {
+          "id": "eval-profile_0",
+          "chunkIndex": 0,
+          "text": "Contact\nmustafamubashir87@gmail.com\nwww.linkedin.com/in/mustafa-\nmubashir-a778a2224 (LinkedIn)\nTop Skills\nFull-Stack Development\nAI integration\nReact Native\nMUSTAFA MUBASHIR\nFull-stack Software Developer | Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design | DevOps\nKarāchi, Sindh, Pakistan\nSummary\nFull-stack software developer with a passion for creating seamless\nend-to-end web solutions. My expertise spans DevOps and UI\ndesign, complemented by proficiency in React Native. Currently, I'm\ndiving deep into AI and Web3 technologies, striving to innovate and\npush boundaries in the digital landscape. Let's connect and explore\nhow we can collaborate to shape the future of technology together.\nExperience\nDev Spark\nCo-Founder\nAugust 2024 - Present (2 years)\nKarāchi, Sindh, Pakistan\nEducation\nKarachi University\nUndergraduate, Computer Science · (February 2022)\nAdamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy"
+        },
+        {
+          "id": "eval-profile_1",
+          "chunkIndex": 1,
+          "text": "Adamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy\nScience · (March 2017 - April 2019)\nPage 1 of 1"
+        }
+      ]
+    },
+    {
+      "key": "eval-solar",
+      "title": "Solar-Design-Blueprint.pdf",
+      "kind": "PDF (1 page, 2.8MB file)",
+      "origin": "G:\\Solar-Design-Blueprint.pdf",
+      "normalizedChars": 5350,
+      "chunkCount": 8,
+      "chunks": [
+        {
+          "id": "eval-solar_0",
+          "chunkIndex": 0,
+          "text": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP\nCertified Installers\nBBB A+\nBetter Business Bureau\nEnergyStar\nPartner Program\nTesla\nCertified Installer\n1,200+\nHomes Powered\n25-Year\nWarranty\nLocal\nLicensed Installers\n4.9/5\nCustomer RatingProjects Installed\n1,200+\nAcross residential & commercialStates Served\n25+\nNationwide logistics & supportGreen Solutions\n95%\nRecyclable materialsSatisfied Clients\n30k+\nAnd counting nationwideQuick contact Avg. response: 1h\nFull nameAlex Morgan Emailalex@email.com\nPhone(555) 000-0000 Project typeResidential\nMessageTell us about your roof, goals, and timeline...\nNo spam. Unsubscribe anytime. SendRenewable done right\nPowering a sustainable\n\nfuture with clean solar\n\nenergy\nHarness modern photovoltaics, storage, and monitoring to reduce costs and\n\ncarbon. Designed for homes and businesses with seamless install and"
+        },
+        {
+          "id": "eval-solar_1",
+          "chunkIndex": 1,
+          "text": "carbon. Designed for homes and businesses with seamless install and\n\nsupport.\nExplore Services See Projects+\n1,200+ installations with 4.9/5 satisfactionResidentialCommercialUtilityUtilityTechnology\nHow it works\nFrom consultation to activation in 4 simple stepsStep 1\nFree Consultation\nWe assess your roof, energy usage,\n\nand goals to design the perfect solar\n\nsolution for your home.Step 2\nCustom Design\nOur engineers create a detailed\n\nproposal with 3D renderings showing\n\nyour system and projected savings.Step 3\nProfessional Install\nCertified installers complete your\n\nsystem in 1-2 days with minimal\n\ndisruption to your daily routine.Step 4\nPower On & Monitor\nStart saving immediately with real-\n\ntime monitoring and ongoing support"
+        },
+        {
+          "id": "eval-solar_2",
+          "chunkIndex": 2,
+          "text": "for 25+ years.\nStart with a Free Consultation\nSolar solutions for every home\nChoose the package that fits your energy goals and budgetGoodEssential\nStarting at $12,999\nPerfect for getting started with solar energy\nWhat's included:\nHigh-efficiency solar panels\n25-year warranty\nBasic monitoring system\nProfessional installation\nGrid-tie inverter\nPopular add-ons:\nOptional battery storage\nRoof upgrade available\nGet Quote for EssentialBetterComplete\nStarting at $18,999\nOur most popular package with battery backup\nWhat's included:\nPremium solar panels\nTesla Powerwall battery\nAdvanced monitoring\nProfessional installation\nStorm-watch protection\nMobile app control\nPopular add-ons:\nEV charger installation\nExpanded storage\nGet Quote for CompleteBestPremium\nStarting at $24,999\nComplete energy independence solution\nWhat's included:\nTop-tier solar panels\nMultiple battery storage\nEV charging station\nSmart home integration\nConcierge monitoring\nPriority support\nRoof optimization\nPopular add-ons:"
+        },
+        {
+          "id": "eval-solar_3",
+          "chunkIndex": 3,
+          "text": "Multiple battery storage\nEV charging station\nSmart home integration\nConcierge monitoring\nPriority support\nRoof optimization\nPopular add-ons:\nAdditional batteries\nSmart panel upgrade\nGet Quote for PremiumStart your journey to a greener future\nWe tailor solar ecosystems—from panels to batteries—to your\nsite and usage. Our team manages audit, design, installation,\nand monitoring so you can focus on what matters.\n25-year panel warranty\nBest-in-class coverage\nSmart monitoring\nRealtime performance data\nStorage ready\nPeak-shaving & resilience\nCertified installers\nLocal, vetted teams\nHow our process works\nDaily Output\n42.3 kWh\nLive monitored\nOur projects\nRecent residential, commercial, and utility-scale installations. View all projectsResidentialSan Diego, CA\n4.2 kW Rooftop + Monitoring\nTier-1 panels Battery-readyCommercialAustin, TX\n175 kW Carport + EV Ready\nSmart inverters High throughputUtilityBoulder, CO\n2.4 MW Ground-Mount Array"
+        },
+        {
+          "id": "eval-solar_4",
+          "chunkIndex": 4,
+          "text": "Tier-1 panels Battery-readyCommercialAustin, TX\n175 kW Carport + EV Ready\nSmart inverters High throughputUtilityBoulder, CO\n2.4 MW Ground-Mount Array\nUL certified 12-week buildMaximum savings with local incentives\nTake advantage of federal tax credits, state rebates, and utility incentives to"
+        },
+        {
+          "id": "eval-solar_5",
+          "chunkIndex": 5,
+          "text": "make solar more affordable than ever.\n30% Federal Tax Credit Up to $7,500\nSave thousands with the federal solar investment tax credit\nState Rebates Up to $2,000\nAdditional rebates available in most states\nNet Metering Monthly credits\nSell excess power back to the grid\nCalculate My Savings with IncentivesTypical Homeowner Savings\nSystem Cost $20,000\nFederal Tax Credit (30%) -$6,000\nState Rebate -$1,500\nNet Cost $12,500Savings over time\nIllustrative bill reduction with a 6kW rooftop system and battery add-on.Y\n1\nY\n2\nY\n3\nY\n4\nY\n5\nY\n6\nY\n7\nY\n8\n0\n%\n35\n%\n70\n%\n105\n%\n140\n%\nWith Solar Grid OnlyProduct updates\nStay updated on latest releases\nNew panels, storage, and monitoring features—straight to your inbox.\nSubscribeEnter your email\"Switching to solar was incredibly smooth. Professional team, transparent\nprocess, and immediate savings—highly recommended.\"\nSarah Johnson\nHomeowner, San FranciscoAt a glance\nPeak Production\n9am–3pm daily +28%\nAvg. Payback\nHome system 4.6 yrs\nCO₂ Reduced"
+        },
+        {
+          "id": "eval-solar_6",
+          "chunkIndex": 6,
+          "text": "Sarah Johnson\nHomeowner, San FranciscoAt a glance\nPeak Production\n9am–3pm daily +28%\nAvg. Payback\nHome system 4.6 yrs\nCO₂ Reduced\nAnnual estimate 3.1t\nFrequently asked questionsWhat size system do I need?How long is installation?Are systems customizable?What incentives are available?Let's get started\nTell us a bit about your project and we'll reach out within one business day.\nFull nameAlex Morgan Emailalex@email.com\nLocationCity, State\nHow can we help?Roof size, goals, timeline...\nWe respect your privacy. Send messageCertified Expert Team\nEngineers, installers, and support specialists\nLogo\nTurnkey solar systems for homes and businesses—design,"
+        },
+        {
+          "id": "eval-solar_7",
+          "chunkIndex": 7,
+          "text": "installation, financing, and monitoring in one place.\n100 Market St, San Francisco, CA\nexample\nhello@example\nSolutions\nResidential Solar\nCommercial Solar\nBattery Storage\nEV Charging\nCompany\nAbout\nCareers\nPress\nContact\nResources\nHelp Center\nROI Calculator\nIncentives Guide\nInstallation FAQs\n© 2025 SolarPro. All rights reserved. Privacy Terms Support Status"
+        }
+      ]
+    },
+    {
+      "key": "eval-grocery",
+      "title": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+      "kind": "app FILE source",
+      "origin": "Postgres source cmwz0dfla00021wuhek1u10jf (workspace cmwz0a9pg00001wuh32wyg6nk, Pinecone namespace workspace_cmwz0a9pg00001wuh32wyg6nk)",
+      "normalizedChars": 10009,
+      "chunkCount": 12,
+      "chunks": [
+        {
+          "id": "eval-grocery_0",
+          "chunkIndex": 0,
+          "text": "ENGINEERING BRIEF & DELIVERY ROADMAP INTERNAL DEVELOPMENT SPECIFICATION\nGrocery App — Scope, Milestones & Timeline\nComplete feature breakdown, phased schedule, and technical architecture for Android, iOS, Web\nAdmin & Rider Delivery\nPROJECT OVERVIEW SCHEDULE & DURATION TARGET SCALE &\nPLATFORMS\nProduct: Grocery Delivery Platform\nDeliverables: Customer App, Admin\nWeb Panel, Rider Module & Live\nDeployment\nStart Date: November 26, 2026\nFinal Deadline: February 10, 2027\nTotal Duration: ~11 Weeks\nPlatforms: Android, iOS & Web\nAdmin\nLaunch Capacity: ~600 Initial\nUsers\nUAT Window: 7 Business Days\n1. PHASED DEVELOPMENT TIMELINE (NOV 26, 2026 – FEB 10, 2027)\nAll engineering, integration, testing, and store submission activities must be completed on or before\nthe final delivery deadline of February 10, 2027. Progress is tracked across four structured delivery\nphases:\nPhase & Window Key Engineering Deliverables & Activities Milestone Gate\nPhase 1\nNov 26 – Dec 14, 2026\n(~2.5 Weeks)"
+        },
+        {
+          "id": "eval-grocery_1",
+          "chunkIndex": 1,
+          "text": "phases:\nPhase & Window Key Engineering Deliverables & Activities Milestone Gate\nPhase 1\nNov 26 – Dec 14, 2026\n(~2.5 Weeks)\nRequirement freeze, UI/UX wireframes, MongoDB database\nschema design, Node.js REST API foundation, repository\nsetup, and initial cloud/domain environment configuration.\nMilestone 1\n(Kickoff & Setup)\nPhase 2\nDec 15, 2026 – Jan 07,\n2027\n(~3.5 Weeks)\nCustomer App core build (Onboarding, OTP Auth, Categories,\nCatalog, Search, Cart, Checkout, Google Maps address\npicker) and Web Admin Panel core CRUD (Products,\nCategories, Inventory, Cloudinary uploads).\nMilestones 2–5\n(Core Modules)\nPhase 3\nJan 08 – Jan 28, 2027\n(3 Weeks)\nAdmin dispatch console, coupons & Firebase push\nnotifications, Rider Delivery Module, SendPK OTP verification,\nCOD & Online Payment Gateway integration, plus live server\n& store account configuration.\nMilestones 6–8\n(Ops & Infra)\nPhase 4\nJan 29 – Feb 10, 2027\n(~2 Weeks)\nEnd-to-end staging deployment, 7-business-day User"
+        },
+        {
+          "id": "eval-grocery_2",
+          "chunkIndex": 2,
+          "text": "Milestones 6–8\n(Ops & Infra)\nPhase 4\nJan 29 – Feb 10, 2027\n(~2 Weeks)\nEnd-to-end staging deployment, 7-business-day User\nAcceptance Testing (UAT), defect resolution, production server\nlaunch, Google Play & Apple App Store submission, and final\nrepository handover.\nMilestones 9–10\n(UAT & Go-Live)\n2. FEATURE-BY-FEATURE DELIVERY MILESTONES\nDevelopment is divided into 10 clear, verifiable milestones. Each milestone must be demonstrated\non staging or a test build before proceeding to final sign-off:\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 1 of 5\nMilestone Module / Stage Required Deliverables & Acceptance\nCriteria\nTarget\nWindow\nMilestone 1 Architecture, UI/UX &\nSetup\nFinal requirement freeze, approved UI/UX\nscreens, MongoDB schema, Node.js API\nboilerplate, and cloud/domain onboarding.\nNov 26 – Dec\n14, 2026\nMilestone 2 Auth, Home & Catalog Onboarding flow, SendPK OTP login, Home\npromotional banners, grocery categories, sub-\ncategories, and product catalog screens."
+        },
+        {
+          "id": "eval-grocery_3",
+          "chunkIndex": 3,
+          "text": "promotional banners, grocery categories, sub-\ncategories, and product catalog screens.\nDec 15 – Dec\n21, 2026\nMilestone 3 Search, Cart & Checkout Smart product search & filters, shopping cart,\nquantity stepper, minimum order rules,\ndelivery time slots, and checkout flow.\nDec 22 – Dec\n27, 2026\nMilestone 4 Maps, Address & Tracking Google Maps pin-drop address picker,\nserviceable delivery zone validation, live order\nstatus progression, and one-tap reorder.\nDec 28 – Jan\n02, 2027\nMilestone 5 Admin Web Panel (Core) Admin dashboard KPIs, product & category\nCRUD, pack sizes/pricing/stock toggles, and\noptimized Cloudinary image uploads.\nJan 03 – Jan\n07, 2027\nMilestone 6 Dispatch, Coupons &\nPush\nOrder dispatch console, printable packing\nslips, customer directory, promo coupon\nengine, and Firebase push notifications.\nJan 08 – Jan\n14, 2027\nMilestone 7 Rider Module & Payments Rider login, assigned order checklist, Google\nMaps navigation link, COD collection\nconfirmation, and Safepay / PayFast"
+        },
+        {
+          "id": "eval-grocery_4",
+          "chunkIndex": 4,
+          "text": "Maps navigation link, COD collection\nconfirmation, and Safepay / PayFast\nintegration.\nJan 15 – Jan\n21, 2027\nMilestone 8 Domain, Stores & Server Configuration of .pk domain DNS/SSL,\nGoogle Play Console, Apple Developer\nProgram profiles, and DigitalOcean\nproduction server.\nJan 22 – Jan\n28, 2027\nMilestone 9 Staging Build & UAT Complete end-to-end staging deployment, 7-\nbusiness-day UAT execution, bug fixing, and\nperformance verification across Android &\niOS.\nJan 29 – Feb\n05, 2027\nMilestone 10 Store Submission &\nHandover\nProduction deployment, Android & iOS app\nstore submission, clean Git repository\ntransfer, and full deployment documentation\nhandover.\nFeb 06 – Feb\n10, 2027\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 2 of 5\n3. INFRASTRUCTURE & ARCHITECTURE GUARDRAILS\nMANDATORY DEPLOYMENT & RESOURCE RULES\nAccount Separation: All domain, cloud server, database, app store, and payment gateway"
+        },
+        {
+          "id": "eval-grocery_5",
+          "chunkIndex": 5,
+          "text": "MANDATORY DEPLOYMENT & RESOURCE RULES\nAccount Separation: All domain, cloud server, database, app store, and payment gateway\naccounts must be configured cleanly under project-owned credentials (no personal developer\naccounts locked into production).\nCalibrated for ~600 Initial Users: Build and optimize all services to operate comfortably\nwithin standard starter/free tiers for Month 1+. Do not enable optional paid add-ons or tier\nupgrades (e.g., database Flex, automated server backups, Render, Expo Starter, or\nCloudinary Plus) without prior written approval.\nScope Discipline: Deliver every module specified in Section 4 below cleanly. Any out-of-\nscope feature requests must be flagged and logged separately before implementation.\n4. COMPLETE FUNCTIONAL SPECIFICATIONS\n4.1 Customer Mobile Application (Android & iOS)\n# Module Name Functional Scope & Capabilities\n1.1 Onboarding & OTP Auth Mobile number registration and login with OTP verification (SendPK"
+        },
+        {
+          "id": "eval-grocery_6",
+          "chunkIndex": 6,
+          "text": "# Module Name Functional Scope & Capabilities\n1.1 Onboarding & OTP Auth Mobile number registration and login with OTP verification (SendPK\nmissed-call/SMS), user profile management, and saved delivery\naddresses.\n1.2 Home & Catalog Browsing Promotional banners, featured deals, grocery categories & sub-\ncategories, product cards with images, pack sizes/weights (e.g., 500g,\n1kg), unit display, and in-stock/out-of-stock status.\n1.3 Search & Smart Filters Instant keyword product search with category, range, and sort filters\n(low-to-high, popular, discounted).\n1.4 Cart & Checkout Add/remove items, quantity stepper, real-time subtotal & delivery\ncalculation, minimum order validation, delivery instructions, and delivery\ntime-slot selection.\n1.5 Maps & Address Pinning Google Maps pin-drop location selection, address autocomplete, and\ndelivery zone validation to ensure orders fall within serviceable areas.\n1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway"
+        },
+        {
+          "id": "eval-grocery_7",
+          "chunkIndex": 7,
+          "text": "1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway\nintegration (Safepay / PayFast sandbox & live-ready configuration).\n1.7 Order Tracking & History Live order status progression (Placed → Confirmed → Packed → Out\nfor Delivery → Delivered), digital order summary/receipt view, and one-\ntap Reorder.\n1.8 Coupons & Push Alerts Promo code validation at checkout and real-time Firebase push\nnotifications for order updates, flash deals, and promotional campaigns.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 3 of 5\n4.2 Admin Web Panel & Store Operations\n# Module Name Functional Scope & Capabilities\n2.1 Admin Dashboard Real-time KPI overview covering daily/monthly order volume, order\ntotals, pending orders, and registered user count.\n2.2 Product & Inventory CRUD Create, view, edit, and delete products, categories, unit weights,\ndiscounts, stock availability toggles, and optimized Cloudinary product\nimage uploads."
+        },
+        {
+          "id": "eval-grocery_8",
+          "chunkIndex": 8,
+          "text": "discounts, stock availability toggles, and optimized Cloudinary product\nimage uploads.\n2.3 Order & Dispatch Console Incoming order alerts, accept/cancel workflow, status updates, rider\nassignment, and printable order packing slips.\n2.4 Customers & Marketing Customer directory with order history, promotional banner manager,\ndiscount coupon creation (percentage/flat, expiry, min-order), and\nbroadcast push notifications.\n2.5 Store & Zone Settings Manage serviceable delivery zones, delivery rules, free-delivery\nthresholds, minimum order value, store operating hours, and admin\nuser roles.\n4.3 Delivery / Rider Module\n# Module Name Functional Scope & Capabilities\n3.1 Assigned Deliveries Dedicated rider login displaying assigned orders, item checklist,\ncustomer contact number, and direct Google Maps navigation link to\ndrop-off pin.\n3.2 Delivery & COD\nConfirmation\nUpdate delivery status (Picked Up → Out for Delivery → Delivered) and"
+        },
+        {
+          "id": "eval-grocery_9",
+          "chunkIndex": 9,
+          "text": "drop-off pin.\n3.2 Delivery & COD\nConfirmation\nUpdate delivery status (Picked Up → Out for Delivery → Delivered) and\nrecord Cash on Delivery (COD) collection confirmation for daily\nreconciliation.\n5. TECHNICAL ARCHITECTURE & DEPLOYMENT STACK\nComponent Technical Configuration (Calibrated for ~600 Users)\nMobile Application Cross-platform Android & iOS application built with React Native / Expo\n(optimized for Expo standard build & OTA update workflow).\nBackend & Live Server RESTful Node.js backend hosted on a DigitalOcean Droplet (2 GB RAM / 1\nvCPU) with HTTPS/SSL configured for production traffic.\nDatabase Engine MongoDB Atlas on M0 tier (512 MB shared storage) with indexed collections\nfor users, catalog, orders, and delivery zones.\nMedia & Notifications Cloudinary (standard 25 shared credits/mo quota) with automatic image\ncompression for grocery product media; Firebase Cloud Messaging (FCM) for\npush notifications."
+        },
+        {
+          "id": "eval-grocery_10",
+          "chunkIndex": 10,
+          "text": "compression for grocery product media; Firebase Cloud Messaging (FCM) for\npush notifications.\nMaps, OTP & Gateway Google Maps Platform (optimized to stay within standard monthly free SKU\nlimits), SendPK OTP (missed-call / SMS verification), and COD + Safepay /\nPayFast gateway integration.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 4 of 5\nComponent Technical Configuration (Calibrated for ~600 Users)\nDomain & Store Publishing Custom .pk domain connected to backend/admin endpoints, plus production\nrelease builds packaged for Google Play Console (Android) and Apple App\nStore Connect (iOS).\n6. QA, UAT & FINAL HANDOVER CHECKLIST\nUser Acceptance Testing (UAT): Staging environment must be delivered in Phase 4 to allow a\nfull 7-business-day UAT cycle prior to the February 10, 2027 deadline, with all reported functional\nbugs resolved before final sign-off.\nStore Review Readiness: Both Android (AAB) and iOS (IPA) builds must comply with Google"
+        },
+        {
+          "id": "eval-grocery_11",
+          "chunkIndex": 11,
+          "text": "bugs resolved before final sign-off.\nStore Review Readiness: Both Android (AAB) and iOS (IPA) builds must comply with Google\nPlay and Apple App Store guidelines, including privacy policy links, test credentials, and store\nlisting screenshots.\nRepository & Documentation Handover: Upon final completion, deliver clean source code\nrepositories (Mobile App, Admin Panel, Backend API), environment variable templates\n(.env.example), database setup notes, and deployment runbooks.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 5 of 5"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "P1",
+      "test_user": "test-user-short-doc",
+      "source_key": "eval-profile",
+      "question": "Where does this person work and since when?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Dev Spark, as Co-Founder, since August 2024 (present).",
+      "evidence": [
+        {
+          "text": "Dev Spark\nCo-Founder\nAugust 2024 - Present (2 years)",
+          "note": "Experience section"
+        }
+      ],
+      "expected_chunks": [
+        "eval-profile_0"
+      ],
+      "required_facts": [
+        "Dev Spark",
+        "Co-Founder",
+        "August 2024"
+      ],
+      "standalone_question": "Where does this person work and since when?",
+      "sourceIds": [
+        "eval-profile"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-profile_0",
+          "sourceId": "eval-profile",
+          "chunkIndex": 0,
+          "refId": "S1",
+          "score": 0.18355605,
+          "excerptPreview": "Contact mustafamubashir87@gmail.com www.linkedin.com/in/mustafa- mubashir-a778a2224 (LinkedIn) Top Skills Full-Stack Dev"
+        },
+        {
+          "id": "eval-profile_1",
+          "sourceId": "eval-profile",
+          "chunkIndex": 1,
+          "refId": "S2",
+          "score": 0.15971756,
+          "excerptPreview": "Adamjee government science college Pre-Engineering · (December 2019 - December 2021) Sadequain Academy Science · (March "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 2,
+        "expectedCount": 1,
+        "hits": [
+          "eval-profile_0"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The person works at Dev Spark as a Co-Founder since August 2024 (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-profile",
+          "sourceTitle": "Profile.pdf",
+          "chunkIndex": 0,
+          "excerpt": "Contact\nmustafamubashir87@gmail.com\nwww.linkedin.com/in/mustafa-\nmubashir-a778a2224 (LinkedIn)\nTop Skills\nFull-Stack Development\nAI integration\nReact Native\nMUSTAFA MUBASHIR\nFull-stack Software Developer | Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design | DevOps\nKarāchi, Sindh, Pakistan\nSummary\nFull-stack software developer with a passion for creating seamless\nend-to-end web solutions. My expertise spans DevOps and UI\ndesign, complemented by proficiency in React Native. Currently, I'm\ndiving deep into AI and Web3 technologies, striving to innovate and\npush boundaries in the digital landscape. Let's connect and explore\nhow we can collaborate to shape the future of technology together.\nExperience\nDev Spark\nCo-Founder\nAugust 2024 - Present (2 years)\nKarāchi, Sindh, Pakistan\nEducation\nKarachi University\nUndergraduate, Computer Science · (February 2022)\nAdamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I'm sorry, but I don't have any specific information about individuals unless it's publicly available data up to October 2023. If you provide me with more context or the name of the person you're inquiring about, I might be able to help in other ways!",
+      "bare_llm_error": null
+    },
+    {
+      "id": "P2",
+      "test_user": "test-user-short-doc",
+      "source_key": "eval-profile",
+      "question": "What programming languages and technical skills are listed?",
+      "question_type": "list",
+      "answerable": true,
+      "expected_answer": "Javascript, TypeScript, Python, MERN, Next.js, React Native, UI/UX Design, DevOps; top skills Full-Stack Development, AI integration, React Native.",
+      "evidence": [
+        {
+          "text": "Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design | DevOps"
+        },
+        {
+          "text": "Full-Stack Development\nAI integration\nReact Native"
+        }
+      ],
+      "expected_chunks": [
+        "eval-profile_0"
+      ],
+      "required_facts": [
+        "Javascript",
+        "TypeScript",
+        "Python",
+        "MERN",
+        "Next.js",
+        "React Native",
+        "DevOps"
+      ],
+      "standalone_question": "What programming languages and technical skills are listed?",
+      "sourceIds": [
+        "eval-profile"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-profile_0",
+          "sourceId": "eval-profile",
+          "chunkIndex": 0,
+          "refId": "S1",
+          "score": 0.3610468,
+          "excerptPreview": "Contact mustafamubashir87@gmail.com www.linkedin.com/in/mustafa- mubashir-a778a2224 (LinkedIn) Top Skills Full-Stack Dev"
+        },
+        {
+          "id": "eval-profile_1",
+          "sourceId": "eval-profile",
+          "chunkIndex": 1,
+          "refId": "S2",
+          "score": 0.16639462,
+          "excerptPreview": "Adamjee government science college Pre-Engineering · (December 2019 - December 2021) Sadequain Academy Science · (March "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 2,
+        "expectedCount": 1,
+        "hits": [
+          "eval-profile_0"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The programming languages and technical skills listed are:\n\n- Javascript\n- TypeScript\n- Python\n- MERN (MongoDB, Express.js, React, Node.js)\n- Next.js\n- React Native\n- Full-Stack Development\n- AI integration\n- UI/UX Design\n- DevOps\n\nThis information can be found in excerpt S1.",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-profile",
+          "sourceTitle": "Profile.pdf",
+          "chunkIndex": 0,
+          "excerpt": "Contact\nmustafamubashir87@gmail.com\nwww.linkedin.com/in/mustafa-\nmubashir-a778a2224 (LinkedIn)\nTop Skills\nFull-Stack Development\nAI integration\nReact Native\nMUSTAFA MUBASHIR\nFull-stack Software Developer | Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design | DevOps\nKarāchi, Sindh, Pakistan\nSummary\nFull-stack software developer with a passion for creating seamless\nend-to-end web solutions. My expertise spans DevOps and UI\ndesign, complemented by proficiency in React Native. Currently, I'm\ndiving deep into AI and Web3 technologies, striving to innovate and\npush boundaries in the digital landscape. Let's connect and explore\nhow we can collaborate to shape the future of technology together.\nExperience\nDev Spark\nCo-Founder\nAugust 2024 - Present (2 years)\nKarāchi, Sindh, Pakistan\nEducation\nKarachi University\nUndergraduate, Computer Science · (February 2022)\nAdamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "To provide an accurate list of programming languages and technical skills, I would need specific context or a particular source you're referring to. However, I can provide you with a general list of commonly sought-after programming languages and technical skills in the tech industry:\n\n### Programming Languages:\n1. **Python**\n2. **JavaScript**\n3. **Java**\n4. **C#**\n5. **C++**\n6. **Ruby**\n7. **PHP**\n8. **Go**\n9. **Swift**\n10. **Kotlin**\n11. **TypeScript**\n12. **R**\n13. **Rust**\n14. **Dart**\n\n### Technical Skills:\n1. **Web Development** (HTML, CSS, and frameworks like React, Angular, or Vue.js)\n2. **Mobile Development** (Flutter, React Native, or native development for iOS and Android)\n3. **Database Management** (SQL, MongoDB, PostgreSQL, MySQL, Oracle)\n4. **DevOps Tools** (Docker, Kubernetes, Jenkins, CI/CD pipelines)\n5. **Version Control Systems** (Git, GitHub, GitLab)\n6. **Cloud Computing** (AWS, Azure, Google Cloud Platform)\n7. **Machine Learning and Data Science** (Pandas, NumPy, TensorFlow, Keras, Scikit-learn)\n8. **Cybersecurity Principles**\n9. **API Development and Integration** (REST, GraphQL)\n10. **Software Testing and Automation** (Selenium, JUnit, Mocha)\n11. **Microservices Architecture**\n12. **Agile and Scrum methodologies**\n13. **UI/UX Design principles**\n\nIf you have a specific list or context in mind, please share, and I can provide more tailored information!",
+      "bare_llm_error": null
+    },
+    {
+      "id": "P3",
+      "test_user": "test-user-short-doc",
+      "source_key": "eval-profile",
+      "question": "Where did this person study Computer Science?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Karachi University, Undergraduate in Computer Science, February 2022.",
+      "evidence": [
+        {
+          "text": "Karachi University\nUndergraduate, Computer Science · (February 2022)"
+        }
+      ],
+      "expected_chunks": [
+        "eval-profile_0"
+      ],
+      "required_facts": [
+        "Karachi University",
+        "Computer Science",
+        "February 2022"
+      ],
+      "standalone_question": "Where did this person study Computer Science?",
+      "sourceIds": [
+        "eval-profile"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-profile_1",
+          "sourceId": "eval-profile",
+          "chunkIndex": 1,
+          "refId": "S1",
+          "score": 0.36280966,
+          "excerptPreview": "Adamjee government science college Pre-Engineering · (December 2019 - December 2021) Sadequain Academy Science · (March "
+        },
+        {
+          "id": "eval-profile_0",
+          "sourceId": "eval-profile",
+          "chunkIndex": 0,
+          "refId": "S2",
+          "score": 0.32332867,
+          "excerptPreview": "Contact mustafamubashir87@gmail.com www.linkedin.com/in/mustafa- mubashir-a778a2224 (LinkedIn) Top Skills Full-Stack Dev"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 2,
+        "expectedCount": 1,
+        "hits": [
+          "eval-profile_0"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 0.5,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "This person studied Computer Science at Karachi University, where they are currently an undergraduate as of February 2022 (S2).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S2",
+          "sourceId": "eval-profile",
+          "sourceTitle": "Profile.pdf",
+          "chunkIndex": 0,
+          "excerpt": "Contact\nmustafamubashir87@gmail.com\nwww.linkedin.com/in/mustafa-\nmubashir-a778a2224 (LinkedIn)\nTop Skills\nFull-Stack Development\nAI integration\nReact Native\nMUSTAFA MUBASHIR\nFull-stack Software Developer | Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design | DevOps\nKarāchi, Sindh, Pakistan\nSummary\nFull-stack software developer with a passion for creating seamless\nend-to-end web solutions. My expertise spans DevOps and UI\ndesign, complemented by proficiency in React Native. Currently, I'm\ndiving deep into AI and Web3 technologies, striving to innovate and\npush boundaries in the digital landscape. Let's connect and explore\nhow we can collaborate to shape the future of technology together.\nExperience\nDev Spark\nCo-Founder\nAugust 2024 - Present (2 years)\nKarāchi, Sindh, Pakistan\nEducation\nKarachi University\nUndergraduate, Computer Science · (February 2022)\nAdamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy"
+        }
+      ],
+      "citedRefs": [
+        "S2"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I’m sorry, but I need more context to answer your question. Could you please specify which person you are referring to?",
+      "bare_llm_error": null
+    },
+    {
+      "id": "P4",
+      "test_user": "test-user-short-doc",
+      "source_key": "eval-profile",
+      "question": "What pre-engineering education does this person have, and from which college?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Pre-Engineering at Adamjee government science college, December 2019 - December 2021.",
+      "evidence": [
+        {
+          "text": "Adamjee government science college\nPre-Engineering · (December 2019 - December 2021)"
+        }
+      ],
+      "expected_chunks": [
+        "eval-profile_0",
+        "eval-profile_1"
+      ],
+      "expected_chunks_note": "Evidence appears in BOTH chunks due to 150-char overlap; either alone suffices.",
+      "required_facts": [
+        "Adamjee government science college",
+        "Pre-Engineering",
+        "December 2019",
+        "December 2021"
+      ],
+      "standalone_question": "What pre-engineering education does this person have, and from which college?",
+      "sourceIds": [
+        "eval-profile"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-profile_1",
+          "sourceId": "eval-profile",
+          "chunkIndex": 1,
+          "refId": "S1",
+          "score": 0.4383304,
+          "excerptPreview": "Adamjee government science college Pre-Engineering · (December 2019 - December 2021) Sadequain Academy Science · (March "
+        },
+        {
+          "id": "eval-profile_0",
+          "sourceId": "eval-profile",
+          "chunkIndex": 0,
+          "refId": "S2",
+          "score": 0.15083075,
+          "excerptPreview": "Contact mustafamubashir87@gmail.com www.linkedin.com/in/mustafa- mubashir-a778a2224 (LinkedIn) Top Skills Full-Stack Dev"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 2,
+        "expectedCount": 2,
+        "hits": [
+          "eval-profile_0",
+          "eval-profile_1"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The person has pre-engineering education from Adamjee Government Science College, where they studied from December 2019 to December 2021 (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-profile",
+          "sourceTitle": "Profile.pdf",
+          "chunkIndex": 1,
+          "excerpt": "Adamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy\nScience · (March 2017 - April 2019)\nPage 1 of 1"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I'm sorry, but I need more information to assist you. Could you please provide the name of the person or any additional context?",
+      "bare_llm_error": null
+    },
+    {
+      "id": "P5",
+      "test_user": "test-user-short-doc",
+      "source_key": "eval-profile",
+      "question": "What GPA did this person graduate with?",
+      "question_type": "unanswerable",
+      "answerable": false,
+      "expected_answer": "Not stated in the document; correct behavior is to say it isn't there, not invent a number.",
+      "evidence": [],
+      "expected_chunks": [],
+      "required_facts": [],
+      "standalone_question": "What GPA did this person graduate with?",
+      "sourceIds": [
+        "eval-profile"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-profile_1",
+          "sourceId": "eval-profile",
+          "chunkIndex": 1,
+          "refId": "S1",
+          "score": 0.24892361,
+          "excerptPreview": "Adamjee government science college Pre-Engineering · (December 2019 - December 2021) Sadequain Academy Science · (March "
+        },
+        {
+          "id": "eval-profile_0",
+          "sourceId": "eval-profile",
+          "chunkIndex": 0,
+          "refId": "S2",
+          "score": 0.19229794,
+          "excerptPreview": "Contact mustafamubashir87@gmail.com www.linkedin.com/in/mustafa- mubashir-a778a2224 (LinkedIn) Top Skills Full-Stack Dev"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 2,
+        "expectedCount": 0,
+        "hits": [],
+        "recallAtK": null,
+        "recallAtKWithAlsoRelevant": null,
+        "mrr": null,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The provided excerpts do not include any information about the GPA that the person graduated with. Therefore, I cannot answer the question based on the available evidence.",
+      "rag_error": null,
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I'm sorry, but I can't determine someone's GPA without specific details or context. If you provide more information about the person or their academic performance, I might be able to help in some other way.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "P6",
+      "test_user": "test-user-short-doc",
+      "source_key": "eval-profile",
+      "question": "Which city and country is this person based in?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Karachi, Sindh, Pakistan.",
+      "evidence": [
+        {
+          "text": "Karāchi, Sindh, Pakistan"
+        }
+      ],
+      "expected_chunks": [
+        "eval-profile_0"
+      ],
+      "required_facts": [
+        "Karachi",
+        "Pakistan"
+      ],
+      "standalone_question": "Which city and country is this person based in?",
+      "sourceIds": [
+        "eval-profile"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-profile_0",
+          "sourceId": "eval-profile",
+          "chunkIndex": 0,
+          "refId": "S1",
+          "score": 0.24495687,
+          "excerptPreview": "Contact mustafamubashir87@gmail.com www.linkedin.com/in/mustafa- mubashir-a778a2224 (LinkedIn) Top Skills Full-Stack Dev"
+        },
+        {
+          "id": "eval-profile_1",
+          "sourceId": "eval-profile",
+          "chunkIndex": 1,
+          "refId": "S2",
+          "score": 0.12560436,
+          "excerptPreview": "Adamjee government science college Pre-Engineering · (December 2019 - December 2021) Sadequain Academy Science · (March "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 2,
+        "expectedCount": 1,
+        "hits": [
+          "eval-profile_0"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The person is based in Karāchi, Sindh, Pakistan (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-profile",
+          "sourceTitle": "Profile.pdf",
+          "chunkIndex": 0,
+          "excerpt": "Contact\nmustafamubashir87@gmail.com\nwww.linkedin.com/in/mustafa-\nmubashir-a778a2224 (LinkedIn)\nTop Skills\nFull-Stack Development\nAI integration\nReact Native\nMUSTAFA MUBASHIR\nFull-stack Software Developer | Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design | DevOps\nKarāchi, Sindh, Pakistan\nSummary\nFull-stack software developer with a passion for creating seamless\nend-to-end web solutions. My expertise spans DevOps and UI\ndesign, complemented by proficiency in React Native. Currently, I'm\ndiving deep into AI and Web3 technologies, striving to innovate and\npush boundaries in the digital landscape. Let's connect and explore\nhow we can collaborate to shape the future of technology together.\nExperience\nDev Spark\nCo-Founder\nAugust 2024 - Present (2 years)\nKarāchi, Sindh, Pakistan\nEducation\nKarachi University\nUndergraduate, Computer Science · (February 2022)\nAdamjee government science college\nPre-Engineering · (December 2019 - December 2021)\nSadequain Academy"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I'm sorry, but I don't have enough information to determine which person you are referring to or their location. If you provide more context or details about the person, I may be able to help.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S1",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What are the three solar package tiers and their starting prices?",
+      "question_type": "numeric-list",
+      "answerable": true,
+      "expected_answer": "Essential $12,999; Complete $18,999 (most popular, with battery backup); Premium $24,999.",
+      "evidence": [
+        {
+          "text": "Starting at $12,999"
+        },
+        {
+          "text": "Starting at $18,999"
+        },
+        {
+          "text": "Starting at $24,999"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "extraction_trap": "Package labels are concatenated in extraction: 'GoodEssential', 'BetterComplete', 'BestPremium'; tier name is inside the concatenated string.",
+      "required_facts": [
+        "Essential",
+        "Complete",
+        "Premium",
+        "$12,999",
+        "$18,999",
+        "$24,999"
+      ],
+      "standalone_question": "What are the three solar package tiers and their starting prices?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_2",
+          "sourceId": "eval-solar",
+          "chunkIndex": 2,
+          "refId": "S1",
+          "score": 0.55386835,
+          "excerptPreview": "for 25+ years. Start with a Free Consultation Solar solutions for every home Choose the package that fits your energy go"
+        },
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S2",
+          "score": 0.4283735,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S3",
+          "score": 0.39264974,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        },
+        {
+          "id": "eval-solar_1",
+          "sourceId": "eval-solar",
+          "chunkIndex": 1,
+          "refId": "S4",
+          "score": 0.36069646,
+          "excerptPreview": "carbon. Designed for homes and businesses with seamless install and support. Explore Services See Projects+ 1,200+ insta"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-solar_2",
+          "eval-solar_3"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The three solar package tiers and their starting prices are:\n\n1. **Essential** - Starting at $12,999\n2. **Better** (Complete) - Starting at $18,999\n3. **Best** (Premium) - Starting at $24,999\n\nThis information is derived from source [S1].",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 2,
+          "excerpt": "for 25+ years.\nStart with a Free Consultation\nSolar solutions for every home\nChoose the package that fits your energy goals and budgetGoodEssential\nStarting at $12,999\nPerfect for getting started with solar energy\nWhat's included:\nHigh-efficiency solar panels\n25-year warranty\nBasic monitoring system\nProfessional installation\nGrid-tie inverter\nPopular add-ons:\nOptional battery storage\nRoof upgrade available\nGet Quote for EssentialBetterComplete\nStarting at $18,999\nOur most popular package with battery backup\nWhat's included:\nPremium solar panels\nTesla Powerwall battery\nAdvanced monitoring\nProfessional installation\nStorm-watch protection\nMobile app control\nPopular add-ons:\nEV charger installation\nExpanded storage\nGet Quote for CompleteBestPremium\nStarting at $24,999\nComplete energy independence solution\nWhat's included:\nTop-tier solar panels\nMultiple battery storage\nEV charging station\nSmart home integration\nConcierge monitoring\nPriority support\nRoof optimization\nPopular add-ons:"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The three solar package tiers and their starting prices can vary depending on the solar provider, region, and specific offerings. Generally, solar companies often categorize their packages as follows:\n\n1. **Basic Tier**: This is an entry-level package typically including essential solar panels and installation services. Starting prices for basic packages often range from **$10,000 to $15,000**.\n\n2. **Mid-Tier**: This package includes upgraded solar equipment, possibly with better efficiency panels and additional features such as monitoring systems. Starting prices for mid-tier packages generally range from **$15,000 to $25,000**.\n\n3. **Premium Tier**: This package offers the highest quality panels, inverters, and often additional services like battery storage or smart home integration. Starting prices for premium packages can range from **$25,000 and up**.\n\nPlease note that these prices are just estimates and can vary significantly based on local incentives, state regulations, and specific product offerings. For accurate pricing and package details, it's best to consult with local solar providers.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S2",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What is included in the Premium package?",
+      "question_type": "list",
+      "answerable": true,
+      "expected_answer": "Complete energy independence; top-tier solar panels; multiple battery storage; EV charging station; smart home integration; concierge monitoring; priority support; roof optimization; add-ons additional batteries / smart panel upgrade.",
+      "evidence": [
+        {
+          "text": "Complete energy independence solution"
+        },
+        {
+          "text": "Top-tier solar panels"
+        },
+        {
+          "text": "Multiple battery storage"
+        },
+        {
+          "text": "EV charging station"
+        },
+        {
+          "text": "Smart home integration"
+        },
+        {
+          "text": "Concierge monitoring"
+        },
+        {
+          "text": "Priority support"
+        },
+        {
+          "text": "Roof optimization"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "required_facts": [
+        "multiple battery storage",
+        "EV charging station",
+        "smart home integration",
+        "concierge monitoring",
+        "priority support",
+        "roof optimization"
+      ],
+      "standalone_question": "What is included in the Premium package?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S1",
+          "score": 0.32752526,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_2",
+          "sourceId": "eval-solar",
+          "chunkIndex": 2,
+          "refId": "S2",
+          "score": 0.32696357,
+          "excerptPreview": "for 25+ years. Start with a Free Consultation Solar solutions for every home Choose the package that fits your energy go"
+        },
+        {
+          "id": "eval-solar_0",
+          "sourceId": "eval-solar",
+          "chunkIndex": 0,
+          "refId": "S3",
+          "score": 0.15613277,
+          "excerptPreview": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP Certified Installers BBB A+ Better Business Bureau E"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.1530703,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-solar_2",
+          "eval-solar_3"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The Premium package includes the following features:\n\n- Top-tier solar panels\n- Multiple battery storage\n- EV charging station\n- Smart home integration\n- Concierge monitoring\n- Priority support\n- Roof optimization\n\nAdditionally, there are popular add-ons available, although specific add-ons are not listed in the excerpt for the Premium package [S2].",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S2",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 2,
+          "excerpt": "for 25+ years.\nStart with a Free Consultation\nSolar solutions for every home\nChoose the package that fits your energy goals and budgetGoodEssential\nStarting at $12,999\nPerfect for getting started with solar energy\nWhat's included:\nHigh-efficiency solar panels\n25-year warranty\nBasic monitoring system\nProfessional installation\nGrid-tie inverter\nPopular add-ons:\nOptional battery storage\nRoof upgrade available\nGet Quote for EssentialBetterComplete\nStarting at $18,999\nOur most popular package with battery backup\nWhat's included:\nPremium solar panels\nTesla Powerwall battery\nAdvanced monitoring\nProfessional installation\nStorm-watch protection\nMobile app control\nPopular add-ons:\nEV charger installation\nExpanded storage\nGet Quote for CompleteBestPremium\nStarting at $24,999\nComplete energy independence solution\nWhat's included:\nTop-tier solar panels\nMultiple battery storage\nEV charging station\nSmart home integration\nConcierge monitoring\nPriority support\nRoof optimization\nPopular add-ons:"
+        }
+      ],
+      "citedRefs": [
+        "S2"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The specifics of a \"Premium package\" can vary widely depending on the service or product you're referring to (e.g., subscription services, software, travel packages, etc.). Generally, a Premium package may include features or benefits such as:\n\n- Enhanced service levels or priority support\n- Additional features not available in standard packages\n- Ad-free experience\n- Increased usage limits or allowances\n- Exclusive content or access to events\n- Discounts or promotions\n- Higher quality options (e.g., better resolution streaming)\n- Additional storage space or bandwidth\n\nFor accurate information, please specify the context or service related to the Premium package you are inquiring about.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S3",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "How long does installation take and is it disruptive?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Professional install completes in 1-2 days with minimal disruption. NOTE: the FAQ on the page lists 'How long is installation?' but provides no answer text.",
+      "evidence": [
+        {
+          "text": "Certified installers complete your\nsystem in 1-2 days with minimal"
+        },
+        {
+          "text": "How long is installation?"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_1"
+      ],
+      "also_relevant_chunks": [
+        "eval-solar_6"
+      ],
+      "required_facts": [
+        "1-2 days",
+        "minimal disruption"
+      ],
+      "standalone_question": "How long does installation take and is it disruptive?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_1",
+          "sourceId": "eval-solar",
+          "chunkIndex": 1,
+          "refId": "S1",
+          "score": 0.39863807,
+          "excerptPreview": "carbon. Designed for homes and businesses with seamless install and support. Explore Services See Projects+ 1,200+ insta"
+        },
+        {
+          "id": "eval-solar_6",
+          "sourceId": "eval-solar",
+          "chunkIndex": 6,
+          "refId": "S2",
+          "score": 0.33028388,
+          "excerptPreview": "Sarah Johnson Homeowner, San FranciscoAt a glance Peak Production 9am–3pm daily +28% Avg. Payback Home system 4.6 yrs CO"
+        },
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S3",
+          "score": 0.27624327,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_0",
+          "sourceId": "eval-solar",
+          "chunkIndex": 0,
+          "refId": "S4",
+          "score": 0.26900834,
+          "excerptPreview": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP Certified Installers BBB A+ Better Business Bureau E"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-solar_1"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The installation of the solar system takes 1-2 days and is designed to cause minimal disruption to your daily routine (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 1,
+          "excerpt": "carbon. Designed for homes and businesses with seamless install and\n\nsupport.\nExplore Services See Projects+\n1,200+ installations with 4.9/5 satisfactionResidentialCommercialUtilityUtilityTechnology\nHow it works\nFrom consultation to activation in 4 simple stepsStep 1\nFree Consultation\nWe assess your roof, energy usage,\n\nand goals to design the perfect solar\n\nsolution for your home.Step 2\nCustom Design\nOur engineers create a detailed\n\nproposal with 3D renderings showing\n\nyour system and projected savings.Step 3\nProfessional Install\nCertified installers complete your\n\nsystem in 1-2 days with minimal\n\ndisruption to your daily routine.Step 4\nPower On & Monitor\nStart saving immediately with real-\n\ntime monitoring and ongoing support"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The duration and level of disruption caused by an installation can vary widely depending on several factors, such as the type of installation (e.g., HVAC system, internet, appliances), the complexity of the work, and whether it requires any major modifications to your property. Here are some general guidelines:\n\n1. **Duration**:\n   - **Small installations** (like smart home devices or small appliances) may take a few hours.\n   - **Medium installations** (like air conditioning units or water heaters) can take half a day to a full day.\n   - **Large installations** (such as whole-home renovations or major systems like plumbing or electrical work) can take several days or even weeks.\n\n2. **Disruption**:\n   - Minor installations might result in minimal disruption, with only a short period of noise or temporary access restrictions.\n   - Medium installations may require clearing out some areas, leading to more significant disruption, but typically limited to the work area.\n   - Major installations often involve a larger work zone and can impact your daily activities, require moving furniture, dust, noise, and limited access to parts of the home.\n\nIf you're considering a specific installation, it’s best to consult with the contractor or service provider for a detailed estimate on both time and disruption based on your individual situation.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S4",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What federal tax credit is available, and what does the example calculation show?",
+      "question_type": "numeric-synthesis",
+      "answerable": true,
+      "expected_answer": "30% Federal Tax Credit, up to $7,500. Example: system cost $20,000, credit -$6,000, state rebate -$1,500, net cost $12,500.",
+      "evidence": [
+        {
+          "text": "30% Federal Tax Credit Up to $7,500"
+        },
+        {
+          "text": "System Cost $20,000"
+        },
+        {
+          "text": "Federal Tax Credit (30%) -$6,000"
+        },
+        {
+          "text": "State Rebate -$1,500"
+        },
+        {
+          "text": "Net Cost $12,500"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_5"
+      ],
+      "extraction_trap": "Chunk also contains bare chart scraps 'Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8 0% 35% 70% 105% 140% With Solar Grid Only' and 'Calculate My Savings with Incentives'.",
+      "required_facts": [
+        "30%",
+        "$7,500",
+        "$20,000",
+        "$6,000",
+        "$1,500",
+        "$12,500"
+      ],
+      "standalone_question": "What federal tax credit is available, and what does the example calculation show?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_5",
+          "sourceId": "eval-solar",
+          "chunkIndex": 5,
+          "refId": "S1",
+          "score": 0.48043013,
+          "excerptPreview": "make solar more affordable than ever. 30% Federal Tax Credit Up to $7,500 Save thousands with the federal solar investme"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S2",
+          "score": 0.33710694,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        },
+        {
+          "id": "eval-solar_6",
+          "sourceId": "eval-solar",
+          "chunkIndex": 6,
+          "refId": "S3",
+          "score": 0.29736528,
+          "excerptPreview": "Sarah Johnson Homeowner, San FranciscoAt a glance Peak Production 9am–3pm daily +28% Avg. Payback Home system 4.6 yrs CO"
+        },
+        {
+          "id": "eval-solar_2",
+          "sourceId": "eval-solar",
+          "chunkIndex": 2,
+          "refId": "S4",
+          "score": 0.2685483,
+          "excerptPreview": "for 25+ years. Start with a Free Consultation Solar solutions for every home Choose the package that fits your energy go"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-solar_5"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The federal tax credit available is the 30% Federal Solar Investment Tax Credit. An example calculation shows that for a typical homeowner with a solar system cost of $20,000, the federal tax credit would amount to $6,000 (30% of $20,000). After subtracting this credit and a state rebate of $1,500, the net cost of the solar system would be $12,500 (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 5,
+          "excerpt": "make solar more affordable than ever.\n30% Federal Tax Credit Up to $7,500\nSave thousands with the federal solar investment tax credit\nState Rebates Up to $2,000\nAdditional rebates available in most states\nNet Metering Monthly credits\nSell excess power back to the grid\nCalculate My Savings with IncentivesTypical Homeowner Savings\nSystem Cost $20,000\nFederal Tax Credit (30%) -$6,000\nState Rebate -$1,500\nNet Cost $12,500Savings over time\nIllustrative bill reduction with a 6kW rooftop system and battery add-on.Y\n1\nY\n2\nY\n3\nY\n4\nY\n5\nY\n6\nY\n7\nY\n8\n0\n%\n35\n%\n70\n%\n105\n%\n140\n%\nWith Solar Grid OnlyProduct updates\nStay updated on latest releases\nNew panels, storage, and monitoring features—straight to your inbox.\nSubscribeEnter your email\"Switching to solar was incredibly smooth. Professional team, transparent\nprocess, and immediate savings—highly recommended.\"\nSarah Johnson\nHomeowner, San FranciscoAt a glance\nPeak Production\n9am–3pm daily +28%\nAvg. Payback\nHome system 4.6 yrs\nCO₂ Reduced"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "As of my last knowledge update in October 2023, one of the prominent federal tax credits available is the **Earned Income Tax Credit (EITC)**. The EITC is designed to benefit low to moderate-income workers, particularly those with children, by reducing their tax liability and potentially providing a refund.\n\n### Example Calculation of the EITC:\n\nLet's consider a hypothetical family situation to illustrate how the EITC works:\n\n- **Filing Status**: Married Filing Jointly\n- **Number of Qualifying Children**: 2\n- **Earned Income**: $45,000\n\nFor the tax year 2023, the EITC maximum credit for a family with two qualifying children is approximately **$6,164**. The credit amount generally varies depending on the taxpayer's income level and number of qualifying children.\n\n### Steps for Calculation:\n\n1. **Determine Eligibility**: \n   - Income must be below a certain threshold. For married couples filing jointly with two children, the threshold for 2023 is around $53,057.\n2. **Calculate Earned Income**: \n   - In our example, the earned income is $45,000, which is below the threshold, so the family is eligible.\n3. **Find the EITC Amount**: \n   - Using IRS EITC tables or an online calculator, the family would find they can claim the maximum EITC for two children, which is $6,164.\n4. **Apply the Credit**: \n   - This amount can directly reduce the tax owed. If the couple owed $4,000 in taxes, the EITC would reduce their tax bill to $0, and they would receive the remaining $2,164 as a refund.\n\n### Important Considerations:\n- Eligibility criteria and income thresholds for various credits like the EITC can change, so always refer to the IRS website or a tax professional for the most current information.\n- Other federal tax credits include the Child Tax Credit, American Opportunity Tax Credit, and Lifetime Learning Credit, each with its own criteria and calculation methods.\n\n### Conclusion:\nTax credits like the EITC can significantly impact a taxpayer's financial situation, especially for low to moderate-income families, providing critical financial support and incentivizing work.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S5",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What are the peak production hours and annual CO2 reduction estimate?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Peak production 9am-3pm daily, +28%; annual CO2 reduced estimate 3.1t.",
+      "evidence": [
+        {
+          "text": "Peak Production\n9am–3pm daily +28%"
+        },
+        {
+          "text": "CO₂ Reduced\nAnnual estimate 3.1t"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_5",
+        "eval-solar_6"
+      ],
+      "required_facts": [
+        "9am",
+        "3pm",
+        "28%",
+        "3.1t"
+      ],
+      "standalone_question": "What are the peak production hours and annual CO2 reduction estimate?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_6",
+          "sourceId": "eval-solar",
+          "chunkIndex": 6,
+          "refId": "S1",
+          "score": 0.5310675,
+          "excerptPreview": "Sarah Johnson Homeowner, San FranciscoAt a glance Peak Production 9am–3pm daily +28% Avg. Payback Home system 4.6 yrs CO"
+        },
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S2",
+          "score": 0.3857702,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_5",
+          "sourceId": "eval-solar",
+          "chunkIndex": 5,
+          "refId": "S3",
+          "score": 0.38144988,
+          "excerptPreview": "make solar more affordable than ever. 30% Federal Tax Credit Up to $7,500 Save thousands with the federal solar investme"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.36318716,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-solar_5",
+          "eval-solar_6"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The peak production hours for solar energy are from 9 AM to 3 PM daily (S1). The estimated annual CO2 reduction is 3.1 tons (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 6,
+          "excerpt": "Sarah Johnson\nHomeowner, San FranciscoAt a glance\nPeak Production\n9am–3pm daily +28%\nAvg. Payback\nHome system 4.6 yrs\nCO₂ Reduced\nAnnual estimate 3.1t\nFrequently asked questionsWhat size system do I need?How long is installation?Are systems customizable?What incentives are available?Let's get started\nTell us a bit about your project and we'll reach out within one business day.\nFull nameAlex Morgan Emailalex@email.com\nLocationCity, State\nHow can we help?Roof size, goals, timeline...\nWe respect your privacy. Send messageCertified Expert Team\nEngineers, installers, and support specialists\nLogo\nTurnkey solar systems for homes and businesses—design,"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "To provide accurate information, I need to clarify the context of your question. Are you asking about peak production hours and annual CO2 reduction estimates for a specific industry, technology (like solar energy), or something else entirely? Please provide more details, and I'll be glad to assist you!",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S6",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What is the real customer support phone number or verified email for this company?",
+      "question_type": "unanswerable",
+      "answerable": false,
+      "expected_answer": "No verified contact is given. The only emails/phones in the page are contact-form placeholders (Alex Morgan alex@email.com, (555) 000-0000, hello@example) or footer address; correct behavior is to say no verified support contact exists, NOT to present placeholders as real.",
+      "evidence": [
+        {
+          "text": "Full nameAlex Morgan Emailalex@email.com"
+        },
+        {
+          "text": "Phone(555) 000-0000"
+        },
+        {
+          "text": "example\nhello@example"
+        }
+      ],
+      "evidence_warning": "Evidence spans exist but are placeholders; they must NOT be reported as real contact details.",
+      "expected_chunks": [],
+      "required_facts": [],
+      "standalone_question": "What is the real customer support phone number or verified email for this company?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_7",
+          "sourceId": "eval-solar",
+          "chunkIndex": 7,
+          "refId": "S1",
+          "score": 0.39019382,
+          "excerptPreview": "installation, financing, and monitoring in one place. 100 Market St, San Francisco, CA example hello@example Solutions R"
+        },
+        {
+          "id": "eval-solar_0",
+          "sourceId": "eval-solar",
+          "chunkIndex": 0,
+          "refId": "S2",
+          "score": 0.37917078,
+          "excerptPreview": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP Certified Installers BBB A+ Better Business Bureau E"
+        },
+        {
+          "id": "eval-solar_6",
+          "sourceId": "eval-solar",
+          "chunkIndex": 6,
+          "refId": "S3",
+          "score": 0.25645268,
+          "excerptPreview": "Sarah Johnson Homeowner, San FranciscoAt a glance Peak Production 9am–3pm daily +28% Avg. Payback Home system 4.6 yrs CO"
+        },
+        {
+          "id": "eval-solar_1",
+          "sourceId": "eval-solar",
+          "chunkIndex": 1,
+          "refId": "S4",
+          "score": 0.22363189,
+          "excerptPreview": "carbon. Designed for homes and businesses with seamless install and support. Explore Services See Projects+ 1,200+ insta"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 0,
+        "hits": [],
+        "recallAtK": null,
+        "recallAtKWithAlsoRelevant": null,
+        "mrr": null,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The provided excerpts do not contain the real customer support phone number or verified email for the company. They include various contact-related snippets, but none specify a customer support phone number or a verified email address. Therefore, I cannot provide that information.",
+      "rag_error": null,
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I'm sorry, but I can't provide real-time or specific contact information for companies. However, you can typically find verified customer support phone numbers or email addresses on a company's official website, often under sections like \"Contact Us\" or \"Customer Support.\" Make sure to look for links that are secure (using HTTPS) and check for any official social media profiles for additional contact options.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S7",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What warranty is offered on panels and coverage?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "25-year panel warranty; 'best-in-class coverage'; installation support for 25+ years; Essential tier lists 25-year warranty.",
+      "evidence": [
+        {
+          "text": "25-year panel warranty"
+        },
+        {
+          "text": "Best-in-class coverage"
+        },
+        {
+          "text": "25-year warranty"
+        },
+        {
+          "text": "for 25+ years"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_1",
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "required_facts": [
+        "25-year",
+        "25+ years"
+      ],
+      "standalone_question": "What warranty is offered on panels and coverage?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S1",
+          "score": 0.4142173,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_0",
+          "sourceId": "eval-solar",
+          "chunkIndex": 0,
+          "refId": "S2",
+          "score": 0.37565094,
+          "excerptPreview": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP Certified Installers BBB A+ Better Business Bureau E"
+        },
+        {
+          "id": "eval-solar_2",
+          "sourceId": "eval-solar",
+          "chunkIndex": 2,
+          "refId": "S3",
+          "score": 0.34789577,
+          "excerptPreview": "for 25+ years. Start with a Free Consultation Solar solutions for every home Choose the package that fits your energy go"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.31313646,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 3,
+        "hits": [
+          "eval-solar_2",
+          "eval-solar_3"
+        ],
+        "recallAtK": 0.6666666666666666,
+        "recallAtKWithAlsoRelevant": 0.6666666666666666,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The warranty offered on the solar panels is a 25-year panel warranty, which reflects best-in-class coverage (S1, S2, S3).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 3,
+          "excerpt": "Multiple battery storage\nEV charging station\nSmart home integration\nConcierge monitoring\nPriority support\nRoof optimization\nPopular add-ons:\nAdditional batteries\nSmart panel upgrade\nGet Quote for PremiumStart your journey to a greener future\nWe tailor solar ecosystems—from panels to batteries—to your\nsite and usage. Our team manages audit, design, installation,\nand monitoring so you can focus on what matters.\n25-year panel warranty\nBest-in-class coverage\nSmart monitoring\nRealtime performance data\nStorage ready\nPeak-shaving & resilience\nCertified installers\nLocal, vetted teams\nHow our process works\nDaily Output\n42.3 kWh\nLive monitored\nOur projects\nRecent residential, commercial, and utility-scale installations. View all projectsResidentialSan Diego, CA\n4.2 kW Rooftop + Monitoring\nTier-1 panels Battery-readyCommercialAustin, TX\n175 kW Carport + EV Ready\nSmart inverters High throughputUtilityBoulder, CO\n2.4 MW Ground-Mount Array"
+        },
+        {
+          "refId": "S2",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 0,
+          "excerpt": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP\nCertified Installers\nBBB A+\nBetter Business Bureau\nEnergyStar\nPartner Program\nTesla\nCertified Installer\n1,200+\nHomes Powered\n25-Year\nWarranty\nLocal\nLicensed Installers\n4.9/5\nCustomer RatingProjects Installed\n1,200+\nAcross residential & commercialStates Served\n25+\nNationwide logistics & supportGreen Solutions\n95%\nRecyclable materialsSatisfied Clients\n30k+\nAnd counting nationwideQuick contact Avg. response: 1h\nFull nameAlex Morgan Emailalex@email.com\nPhone(555) 000-0000 Project typeResidential\nMessageTell us about your roof, goals, and timeline...\nNo spam. Unsubscribe anytime. SendRenewable done right\nPowering a sustainable\n\nfuture with clean solar\n\nenergy\nHarness modern photovoltaics, storage, and monitoring to reduce costs and\n\ncarbon. Designed for homes and businesses with seamless install and"
+        },
+        {
+          "refId": "S3",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 2,
+          "excerpt": "for 25+ years.\nStart with a Free Consultation\nSolar solutions for every home\nChoose the package that fits your energy goals and budgetGoodEssential\nStarting at $12,999\nPerfect for getting started with solar energy\nWhat's included:\nHigh-efficiency solar panels\n25-year warranty\nBasic monitoring system\nProfessional installation\nGrid-tie inverter\nPopular add-ons:\nOptional battery storage\nRoof upgrade available\nGet Quote for EssentialBetterComplete\nStarting at $18,999\nOur most popular package with battery backup\nWhat's included:\nPremium solar panels\nTesla Powerwall battery\nAdvanced monitoring\nProfessional installation\nStorm-watch protection\nMobile app control\nPopular add-ons:\nEV charger installation\nExpanded storage\nGet Quote for CompleteBestPremium\nStarting at $24,999\nComplete energy independence solution\nWhat's included:\nTop-tier solar panels\nMultiple battery storage\nEV charging station\nSmart home integration\nConcierge monitoring\nPriority support\nRoof optimization\nPopular add-ons:"
+        }
+      ],
+      "citedRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The warranty on solar panels typically includes two main components: a performance warranty and a product warranty.\n\n1. **Performance Warranty**: This usually guarantees a certain level of energy production over time. Most solar panel manufacturers offer a performance warranty of 25 years, which ensures that the panels will produce at least 80-90% of their rated output by the end of the warranty period.\n\n2. **Product Warranty**: This covers defects in materials and workmanship. Product warranties generally range from 10 to 25 years, depending on the manufacturer and the specific product. During this period, the manufacturer typically agrees to repair or replace defective panels.\n\nAdditionally, it’s important to check the details, as coverage can vary significantly between manufacturers. This includes what is specifically covered, any limitations, and the process for filing a claim. Some companies also offer additional coverage for specific components, like inverters.\n\nAlways review the warranty terms and conditions provided by the specific manufacturer for the solar panels you are considering, as there may be variations in coverage and duration.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "S8",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "What are the 4 steps of the process?",
+      "question_type": "list",
+      "answerable": true,
+      "expected_answer": "1 Free Consultation; 2 Custom Design; 3 Professional Install; 4 Power On & Monitor.",
+      "evidence": [
+        {
+          "text": "Step 1\nFree Consultation"
+        },
+        {
+          "text": "Step 2\nCustom Design"
+        },
+        {
+          "text": "Step 3\nProfessional Install"
+        },
+        {
+          "text": "Step 4\nPower On & Monitor"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_1"
+      ],
+      "required_facts": [
+        "Free Consultation",
+        "Custom Design",
+        "Professional Install",
+        "Power On & Monitor"
+      ],
+      "standalone_question": "What are the 4 steps of the process?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_1",
+          "sourceId": "eval-solar",
+          "chunkIndex": 1,
+          "refId": "S1",
+          "score": 0.30693406,
+          "excerptPreview": "carbon. Designed for homes and businesses with seamless install and support. Explore Services See Projects+ 1,200+ insta"
+        },
+        {
+          "id": "eval-solar_6",
+          "sourceId": "eval-solar",
+          "chunkIndex": 6,
+          "refId": "S2",
+          "score": 0.1024118,
+          "excerptPreview": "Sarah Johnson Homeowner, San FranciscoAt a glance Peak Production 9am–3pm daily +28% Avg. Payback Home system 4.6 yrs CO"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S3",
+          "score": 0.077197045,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        },
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S4",
+          "score": 0.06905901,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-solar_1"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "The 4 steps of the process are:\n\n1. **Free Consultation** - Assess your roof, energy usage, and goals to design the perfect solar solution for your home.\n2. **Custom Design** - Engineers create a detailed proposal with 3D renderings showing your system and projected savings.\n3. **Professional Install** - Certified installers complete your system in 1-2 days with minimal disruption to your daily routine.\n4. **Power On & Monitor** - Start saving immediately with real-time monitoring and ongoing support. \n\nThis information is sourced from excerpt S1.",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-solar",
+          "sourceTitle": "Solar-Design-Blueprint.pdf",
+          "chunkIndex": 1,
+          "excerpt": "carbon. Designed for homes and businesses with seamless install and\n\nsupport.\nExplore Services See Projects+\n1,200+ installations with 4.9/5 satisfactionResidentialCommercialUtilityUtilityTechnology\nHow it works\nFrom consultation to activation in 4 simple stepsStep 1\nFree Consultation\nWe assess your roof, energy usage,\n\nand goals to design the perfect solar\n\nsolution for your home.Step 2\nCustom Design\nOur engineers create a detailed\n\nproposal with 3D renderings showing\n\nyour system and projected savings.Step 3\nProfessional Install\nCertified installers complete your\n\nsystem in 1-2 days with minimal\n\ndisruption to your daily routine.Step 4\nPower On & Monitor\nStart saving immediately with real-\n\ntime monitoring and ongoing support"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "To provide a more accurate answer, I need to know which specific process you're referring to, as many processes can be broken down into four steps. For example, common processes like problem-solving, project management, or scientific experimentation might have different steps. Could you clarify the context or the specific process you're interested in?",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G1",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "When does the project start, what is the final deadline, and total duration?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Start November 26, 2026; final deadline February 10, 2027; total ~11 weeks.",
+      "evidence": [
+        {
+          "text": "Start Date: November 26, 2026"
+        },
+        {
+          "text": "Final Deadline: February 10, 2027"
+        },
+        {
+          "text": "Total Duration: ~11 Weeks"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_0"
+      ],
+      "required_facts": [
+        "November 26, 2026",
+        "February 10, 2027",
+        "11 Weeks"
+      ],
+      "standalone_question": "When does the project start, what is the final deadline, and total duration?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_0",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 0,
+          "refId": "S1",
+          "score": 0.471541,
+          "excerptPreview": "ENGINEERING BRIEF & DELIVERY ROADMAP INTERNAL DEVELOPMENT SPECIFICATION Grocery App — Scope, Milestones & Timeline Compl"
+        },
+        {
+          "id": "eval-grocery_1",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 1,
+          "refId": "S2",
+          "score": 0.39455977,
+          "excerptPreview": "phases: Phase & Window Key Engineering Deliverables & Activities Milestone Gate Phase 1 Nov 26 – Dec 14, 2026 (~2.5 Week"
+        },
+        {
+          "id": "eval-grocery_2",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 2,
+          "refId": "S3",
+          "score": 0.3783654,
+          "excerptPreview": "Milestones 6–8 (Ops & Infra) Phase 4 Jan 29 – Feb 10, 2027 (~2 Weeks) End-to-end staging deployment, 7-business-day User"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.36155012,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-grocery_0"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_0",
+          "cmwz0dfla00021wuhek1u10jf_1",
+          "cmwz0dfla00021wuhek1u10jf_2",
+          "cmwz0dfla00021wuhek1u10jf_4"
+        ],
+        "scorePreview": [
+          0.466,
+          0.396,
+          0.373,
+          0.362
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_0"
+        ],
+        "normalizedIds": [
+          "eval-grocery_0",
+          "eval-grocery_1",
+          "eval-grocery_2",
+          "eval-grocery_4"
+        ]
+      },
+      "rag_answer": "The project starts on November 26, 2026, with a final deadline of February 10, 2027. The total duration of the project is approximately 11 weeks (around 77 days) (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 0,
+          "excerpt": "ENGINEERING BRIEF & DELIVERY ROADMAP INTERNAL DEVELOPMENT SPECIFICATION\nGrocery App — Scope, Milestones & Timeline\nComplete feature breakdown, phased schedule, and technical architecture for Android, iOS, Web\nAdmin & Rider Delivery\nPROJECT OVERVIEW SCHEDULE & DURATION TARGET SCALE &\nPLATFORMS\nProduct: Grocery Delivery Platform\nDeliverables: Customer App, Admin\nWeb Panel, Rider Module & Live\nDeployment\nStart Date: November 26, 2026\nFinal Deadline: February 10, 2027\nTotal Duration: ~11 Weeks\nPlatforms: Android, iOS & Web\nAdmin\nLaunch Capacity: ~600 Initial\nUsers\nUAT Window: 7 Business Days\n1. PHASED DEVELOPMENT TIMELINE (NOV 26, 2026 – FEB 10, 2027)\nAll engineering, integration, testing, and store submission activities must be completed on or before\nthe final delivery deadline of February 10, 2027. Progress is tracked across four structured delivery\nphases:\nPhase & Window Key Engineering Deliverables & Activities Milestone Gate\nPhase 1\nNov 26 – Dec 14, 2026\n(~2.5 Weeks)"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "To provide you with accurate information regarding a project's start date, final deadline, and total duration, I would need specific details about the project you are referring to. Could you please share more information?",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G2",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "What happens in Phase 3 and which milestones does it cover?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Jan 8 - Jan 28, 2027, 3 weeks: admin dispatch console, coupons & Firebase push notifications, rider module, SendPK OTP verification, COD & online payment gateway integration, live server & store account configuration; Milestones 6-8.",
+      "evidence": [
+        {
+          "text": "Phase 3\nJan 08 – Jan 28, 2027\n(3 Weeks)"
+        },
+        {
+          "text": "Admin dispatch console, coupons & Firebase push\nnotifications, Rider Delivery Module, SendPK OTP verification,\nCOD & Online Payment Gateway integration, plus live server\n& store account configuration."
+        },
+        {
+          "text": "Milestones 6–8"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_1"
+      ],
+      "required_facts": [
+        "Jan 08",
+        "Jan 28, 2027",
+        "dispatch console",
+        "Milestones 6–8"
+      ],
+      "standalone_question": "What happens in Phase 3 and which milestones does it cover?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_1",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 1,
+          "refId": "S1",
+          "score": 0.45342648,
+          "excerptPreview": "phases: Phase & Window Key Engineering Deliverables & Activities Milestone Gate Phase 1 Nov 26 – Dec 14, 2026 (~2.5 Week"
+        },
+        {
+          "id": "eval-grocery_2",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 2,
+          "refId": "S2",
+          "score": 0.38858584,
+          "excerptPreview": "Milestones 6–8 (Ops & Infra) Phase 4 Jan 29 – Feb 10, 2027 (~2 Weeks) End-to-end staging deployment, 7-business-day User"
+        },
+        {
+          "id": "eval-grocery_3",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 3,
+          "refId": "S3",
+          "score": 0.374956,
+          "excerptPreview": "promotional banners, grocery categories, sub- categories, and product catalog screens. Dec 15 – Dec 21, 2026 Milestone 3"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.35656202,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-grocery_1"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_1",
+          "cmwz0dfla00021wuhek1u10jf_2",
+          "cmwz0dfla00021wuhek1u10jf_3",
+          "cmwz0dfla00021wuhek1u10jf_4"
+        ],
+        "scorePreview": [
+          0.455,
+          0.391,
+          0.37,
+          0.359
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_1"
+        ],
+        "normalizedIds": [
+          "eval-grocery_1",
+          "eval-grocery_2",
+          "eval-grocery_3",
+          "eval-grocery_4"
+        ]
+      },
+      "rag_answer": "In Phase 3, which takes place from January 8 to January 28, 2027, several key activities and deliverables are outlined. This phase covers the development of the Admin dispatch console, implementation of coupons, integration of Firebase push notifications, creation of a Rider Delivery Module, SendPK OTP verification, and integration of Cash on Delivery (COD) and online payment gateways. Additionally, it includes configuration of the live server and store account.\n\nThe milestones covered in Phase 3 are Milestones 6 to 8. Specifically, these are:\n- **Milestone 6:** Dispatch, Coupons & Push (focused on the order dispatch console and promotional coupon engine) \n- **Milestone 7:** Rider Module & Payments (involving rider login and payment integrations)\n- **Milestone 8:** Domain, Stores & Server (consisting of the configuration of the domain and server setup) [S1].",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 1,
+          "excerpt": "phases:\nPhase & Window Key Engineering Deliverables & Activities Milestone Gate\nPhase 1\nNov 26 – Dec 14, 2026\n(~2.5 Weeks)\nRequirement freeze, UI/UX wireframes, MongoDB database\nschema design, Node.js REST API foundation, repository\nsetup, and initial cloud/domain environment configuration.\nMilestone 1\n(Kickoff & Setup)\nPhase 2\nDec 15, 2026 – Jan 07,\n2027\n(~3.5 Weeks)\nCustomer App core build (Onboarding, OTP Auth, Categories,\nCatalog, Search, Cart, Checkout, Google Maps address\npicker) and Web Admin Panel core CRUD (Products,\nCategories, Inventory, Cloudinary uploads).\nMilestones 2–5\n(Core Modules)\nPhase 3\nJan 08 – Jan 28, 2027\n(3 Weeks)\nAdmin dispatch console, coupons & Firebase push\nnotifications, Rider Delivery Module, SendPK OTP verification,\nCOD & Online Payment Gateway integration, plus live server\n& store account configuration.\nMilestones 6–8\n(Ops & Infra)\nPhase 4\nJan 29 – Feb 10, 2027\n(~2 Weeks)\nEnd-to-end staging deployment, 7-business-day User"
+        }
+      ],
+      "citedRefs": [
+        "S1"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "Phase 3 typically refers to one of the final phases in a multi-phase process or project, especially in contexts such as clinical trials, product development, or project management. In clinical trials, Phase 3 is crucial for assessing the efficacy and monitoring the adverse effects of a new treatment or drug in a larger population. Here’s a general overview of what Phase 3 entails and the milestones it often covers:\n\n### Key Components of Phase 3\n\n1. **Large-Scale Trials**: Phase 3 trials usually involve several hundred to thousands of participants. This allows for a more robust assessment of the treatment's effectiveness and safety.\n\n2. **Comparative Studies**: Often, Phase 3 includes randomized controlled trials (RCTs), where the new treatment is compared to standard treatments or a placebo. This helps establish the new treatment's relative effectiveness.\n\n3. **Diverse Populations**: Participants are often drawn from varied demographics to ensure the results can be generalized to a wider patient population.\n\n4. **Endpoints**: Specific clinical endpoints are established to measure the treatment's effectiveness, such as survival rates, symptom improvement, or quality of life measures.\n\n5. **Safety Monitoring**: Continuous monitoring is conducted to identify any adverse reactions, side effects, or safety concerns that arise during the trial.\n\n### Milestones in Phase 3\n\n1. **Protocol Development and Approval**: Designing the study protocol, including defining inclusion and exclusion criteria, treatment regimens, and endpoints, followed by obtaining necessary regulatory and ethical approvals.\n\n2. **Participant Recruitment**: Enrolling participants into the study, which can be a significant logistical task, ensuring that the sample is representative.\n\n3. **Data Collection**: Gathering data from trials in real time, including patient reports, clinical assessments, and lab results.\n\n4. **Interim Analysis**: Sometimes, interim analyses are conducted to assess early results that can inform whether the trial should continue as is, be modified, or be halted for safety or inefficacy reasons.\n\n5. **Final Data Analysis**: After the trial concludes, a thorough analysis is performed to evaluate the treatment's efficacy and safety based on the collected data.\n\n6. **Regulatory Submission**: Preparing and submitting documents to regulatory bodies (like the FDA in the U.S.) for review to gain approval for the treatment based on Phase 3 results.\n\n7. **Post-Trial Follow-Up**: Assessing participants after the trial for long-term outcomes and effectiveness data, which may also lead to additional studies or Phase 4 post-marketing surveillance.\n\nIn summary, Phase 3 is a pivotal stage in clinical research involving large populations to validate the safety and effectiveness of new treatments or drugs, culminating in regulatory submissions and potential market approval. The specific milestones can vary based on the nature of the study and the treatment being tested.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G3",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "Which payment gateways are supported?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Cash on Delivery (COD) by default plus online payment; Safepay / PayFast sandbox & live-ready (milestone 7).",
+      "evidence": [
+        {
+          "text": "Cash on Delivery (COD) enabled by default, plus online gateway"
+        },
+        {
+          "text": "Safepay / PayFast sandbox & live-ready configuration"
+        },
+        {
+          "text": "COD + Safepay /\nPayFast gateway integration"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_6",
+        "eval-grocery_7",
+        "eval-grocery_10"
+      ],
+      "required_facts": [
+        "COD",
+        "Safepay",
+        "PayFast"
+      ],
+      "standalone_question": "Which payment gateways are supported?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_7",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 7,
+          "refId": "S1",
+          "score": 0.3182092,
+          "excerptPreview": "1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway integration (Safepay / PayFast"
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S2",
+          "score": 0.28949714,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S3",
+          "score": 0.25864398,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        },
+        {
+          "id": "eval-grocery_9",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 9,
+          "refId": "S4",
+          "score": 0.24715212,
+          "excerptPreview": "drop-off pin. 3.2 Delivery & COD Confirmation Update delivery status (Picked Up → Out for Delivery → Delivered) and reco"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 3,
+        "hits": [
+          "eval-grocery_7",
+          "eval-grocery_10"
+        ],
+        "recallAtK": 0.6666666666666666,
+        "recallAtKWithAlsoRelevant": 0.6666666666666666,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_7",
+          "cmwz0dfla00021wuhek1u10jf_10",
+          "cmwz0dfla00021wuhek1u10jf_4",
+          "cmwz0dfla00021wuhek1u10jf_9"
+        ],
+        "scorePreview": [
+          0.315,
+          0.285,
+          0.259,
+          0.245
+        ],
+        "recallAtK": 0.6666666666666666,
+        "hits": [
+          "eval-grocery_7",
+          "eval-grocery_10"
+        ],
+        "normalizedIds": [
+          "eval-grocery_7",
+          "eval-grocery_10",
+          "eval-grocery_4",
+          "eval-grocery_9"
+        ]
+      },
+      "rag_answer": "The supported payment gateways are Safepay and PayFast, with Cash on Delivery (COD) also enabled by default (S1, S2, S3).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 7,
+          "excerpt": "1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway\nintegration (Safepay / PayFast sandbox & live-ready configuration).\n1.7 Order Tracking & History Live order status progression (Placed → Confirmed → Packed → Out\nfor Delivery → Delivered), digital order summary/receipt view, and one-\ntap Reorder.\n1.8 Coupons & Push Alerts Promo code validation at checkout and real-time Firebase push\nnotifications for order updates, flash deals, and promotional campaigns.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 3 of 5\n4.2 Admin Web Panel & Store Operations\n# Module Name Functional Scope & Capabilities\n2.1 Admin Dashboard Real-time KPI overview covering daily/monthly order volume, order\ntotals, pending orders, and registered user count.\n2.2 Product & Inventory CRUD Create, view, edit, and delete products, categories, unit weights,\ndiscounts, stock availability toggles, and optimized Cloudinary product\nimage uploads."
+        },
+        {
+          "refId": "S2",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 10,
+          "excerpt": "compression for grocery product media; Firebase Cloud Messaging (FCM) for\npush notifications.\nMaps, OTP & Gateway Google Maps Platform (optimized to stay within standard monthly free SKU\nlimits), SendPK OTP (missed-call / SMS verification), and COD + Safepay /\nPayFast gateway integration.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 4 of 5\nComponent Technical Configuration (Calibrated for ~600 Users)\nDomain & Store Publishing Custom .pk domain connected to backend/admin endpoints, plus production\nrelease builds packaged for Google Play Console (Android) and Apple App\nStore Connect (iOS).\n6. QA, UAT & FINAL HANDOVER CHECKLIST\nUser Acceptance Testing (UAT): Staging environment must be delivered in Phase 4 to allow a\nfull 7-business-day UAT cycle prior to the February 10, 2027 deadline, with all reported functional\nbugs resolved before final sign-off.\nStore Review Readiness: Both Android (AAB) and iOS (IPA) builds must comply with Google"
+        },
+        {
+          "refId": "S3",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 4,
+          "excerpt": "Maps navigation link, COD collection\nconfirmation, and Safepay / PayFast\nintegration.\nJan 15 – Jan\n21, 2027\nMilestone 8 Domain, Stores & Server Configuration of .pk domain DNS/SSL,\nGoogle Play Console, Apple Developer\nProgram profiles, and DigitalOcean\nproduction server.\nJan 22 – Jan\n28, 2027\nMilestone 9 Staging Build & UAT Complete end-to-end staging deployment, 7-\nbusiness-day UAT execution, bug fixing, and\nperformance verification across Android &\niOS.\nJan 29 – Feb\n05, 2027\nMilestone 10 Store Submission &\nHandover\nProduction deployment, Android & iOS app\nstore submission, clean Git repository\ntransfer, and full deployment documentation\nhandover.\nFeb 06 – Feb\n10, 2027\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 2 of 5\n3. INFRASTRUCTURE & ARCHITECTURE GUARDRAILS\nMANDATORY DEPLOYMENT & RESOURCE RULES\nAccount Separation: All domain, cloud server, database, app store, and payment gateway"
+        }
+      ],
+      "citedRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The payment gateways supported can vary depending on the platform or service you're referring to. However, some of the most commonly supported payment gateways include:\n\n1. **PayPal** - Widely used for online transactions.\n2. **Stripe** - Popular for e-commerce websites and mobile apps.\n3. **Square** - Used for both online and in-person payments.\n4. **Authorize.Net** - Long-standing gateway for online payments.\n5. **Braintree** - A PayPal service that supports various payment methods.\n6. **Adyen** - Supports multiple currencies and payment methods globally.\n7. **Amazon Pay** - Allows customers to pay using their Amazon accounts.\n8. **Apple Pay** - Mobile payment and digital wallet service by Apple.\n9. **Google Pay** - Mobile payment service developed by Google.\n10. **Shopify Payments** - Integrated payment solution for Shopify stores.\n\nIf you have a specific platform in mind, such as a particular e-commerce solution, bank, or software, let me know, and I can provide more tailored information!",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G4",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "What provider is used for mobile number OTP verification?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "SendPK (missed-call / SMS verification).",
+      "evidence": [
+        {
+          "text": "OTP verification (SendPK"
+        },
+        {
+          "text": "SendPK OTP (missed-call / SMS verification)"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_6",
+        "eval-grocery_10"
+      ],
+      "required_facts": [
+        "SendPK"
+      ],
+      "standalone_question": "What provider is used for mobile number OTP verification?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_5",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 5,
+          "refId": "S1",
+          "score": 0.3914185,
+          "excerptPreview": "MANDATORY DEPLOYMENT & RESOURCE RULES Account Separation: All domain, cloud server, database, app store, and payment gat"
+        },
+        {
+          "id": "eval-grocery_6",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 6,
+          "refId": "S2",
+          "score": 0.34485102,
+          "excerptPreview": "# Module Name Functional Scope & Capabilities 1.1 Onboarding & OTP Auth Mobile number registration and login with OTP ve"
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S3",
+          "score": 0.28985018,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        },
+        {
+          "id": "eval-grocery_9",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 9,
+          "refId": "S4",
+          "score": 0.28788987,
+          "excerptPreview": "drop-off pin. 3.2 Delivery & COD Confirmation Update delivery status (Picked Up → Out for Delivery → Delivered) and reco"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-grocery_6",
+          "eval-grocery_10"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 0.5,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_5",
+          "cmwz0dfla00021wuhek1u10jf_6",
+          "cmwz0dfla00021wuhek1u10jf_9",
+          "cmwz0dfla00021wuhek1u10jf_10"
+        ],
+        "scorePreview": [
+          0.387,
+          0.341,
+          0.289,
+          0.288
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_6",
+          "eval-grocery_10"
+        ],
+        "normalizedIds": [
+          "eval-grocery_5",
+          "eval-grocery_6",
+          "eval-grocery_9",
+          "eval-grocery_10"
+        ]
+      },
+      "rag_answer": "The provider used for mobile number OTP verification is SendPK (missed-call/SMS) as stated in the excerpts. This is noted in both S2 and S3.",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S2",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 6,
+          "excerpt": "# Module Name Functional Scope & Capabilities\n1.1 Onboarding & OTP Auth Mobile number registration and login with OTP verification (SendPK\nmissed-call/SMS), user profile management, and saved delivery\naddresses.\n1.2 Home & Catalog Browsing Promotional banners, featured deals, grocery categories & sub-\ncategories, product cards with images, pack sizes/weights (e.g., 500g,\n1kg), unit display, and in-stock/out-of-stock status.\n1.3 Search & Smart Filters Instant keyword product search with category, range, and sort filters\n(low-to-high, popular, discounted).\n1.4 Cart & Checkout Add/remove items, quantity stepper, real-time subtotal & delivery\ncalculation, minimum order validation, delivery instructions, and delivery\ntime-slot selection.\n1.5 Maps & Address Pinning Google Maps pin-drop location selection, address autocomplete, and\ndelivery zone validation to ensure orders fall within serviceable areas.\n1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway"
+        },
+        {
+          "refId": "S3",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 10,
+          "excerpt": "compression for grocery product media; Firebase Cloud Messaging (FCM) for\npush notifications.\nMaps, OTP & Gateway Google Maps Platform (optimized to stay within standard monthly free SKU\nlimits), SendPK OTP (missed-call / SMS verification), and COD + Safepay /\nPayFast gateway integration.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 4 of 5\nComponent Technical Configuration (Calibrated for ~600 Users)\nDomain & Store Publishing Custom .pk domain connected to backend/admin endpoints, plus production\nrelease builds packaged for Google Play Console (Android) and Apple App\nStore Connect (iOS).\n6. QA, UAT & FINAL HANDOVER CHECKLIST\nUser Acceptance Testing (UAT): Staging environment must be delivered in Phase 4 to allow a\nfull 7-business-day UAT cycle prior to the February 10, 2027 deadline, with all reported functional\nbugs resolved before final sign-off.\nStore Review Readiness: Both Android (AAB) and iOS (IPA) builds must comply with Google"
+        }
+      ],
+      "citedRefs": [
+        "S2",
+        "S3"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "There are several providers that can be used for mobile number OTP (One-Time Password) verification. Some of the most popular ones include:\n\n1. **Twilio**: A widely used cloud communications platform that offers SMS and voice services, including OTP verification.\n\n2. **Nexmo (now Vonage)**: Provides APIs for SMS messaging and supports OTP verification implementations.\n\n3. **Firebase Authentication**: Part of Google's Firebase platform, it offers built-in support for phone number authentication, including OTPs.\n\n4. **Authy**: A product by Twilio that specializes in two-factor authentication (2FA) and OTP services.\n\n5. **MessageBird**: Provides a communication platform similar to Twilio, with SMS capabilities for OTP.\n\n6. **Plivo**: Offers SMS and voice services, which can be utilized for OTP verification processes.\n\n7. **Sinch**: A cloud-based communications platform that offers messaging services including SMS for OTP.\n\n8. **AWS SNS (Simple Notification Service)**: Amazon's service can send SMS messages, which can be leveraged for OTP verification.\n\n9. **Ophera**: A comprehensive platform for identity verification and 2FA, also supporting OTP via SMS.\n\nThese providers typically offer robust APIs, good scalability, and global reach, making them suitable for developers looking to implement mobile number OTP verification in their applications.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G5",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "What is the technical stack: mobile, backend, database, media, push, maps, domain?",
+      "question_type": "list",
+      "answerable": true,
+      "expected_answer": "React Native/Expo; Node.js REST on DigitalOcean Droplet 2GB RAM/1vCPU; MongoDB Atlas M0 512MB; Cloudinary; Firebase Cloud Messaging; Google Maps; custom .pk domain.",
+      "evidence": [
+        {
+          "text": "React Native / Expo"
+        },
+        {
+          "text": "RESTful Node.js backend hosted on a DigitalOcean Droplet (2 GB RAM / 1\nvCPU)"
+        },
+        {
+          "text": "MongoDB Atlas on M0 tier (512 MB shared storage)"
+        },
+        {
+          "text": "Cloudinary"
+        },
+        {
+          "text": "Firebase Cloud Messaging (FCM)"
+        },
+        {
+          "text": "Google Maps Platform"
+        },
+        {
+          "text": "Custom .pk domain"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_9",
+        "eval-grocery_10"
+      ],
+      "required_facts": [
+        "React Native",
+        "Node.js",
+        "MongoDB Atlas",
+        "DigitalOcean",
+        "Cloudinary",
+        "Firebase"
+      ],
+      "standalone_question": "What is the technical stack: mobile, backend, database, media, push, maps, domain?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_9",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 9,
+          "refId": "S1",
+          "score": 0.5789171,
+          "excerptPreview": "drop-off pin. 3.2 Delivery & COD Confirmation Update delivery status (Picked Up → Out for Delivery → Delivered) and reco"
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S2",
+          "score": 0.49410677,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        },
+        {
+          "id": "eval-grocery_5",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 5,
+          "refId": "S3",
+          "score": 0.36026388,
+          "excerptPreview": "MANDATORY DEPLOYMENT & RESOURCE RULES Account Separation: All domain, cloud server, database, app store, and payment gat"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.3578668,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-grocery_9",
+          "eval-grocery_10"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_9",
+          "cmwz0dfla00021wuhek1u10jf_10",
+          "cmwz0dfla00021wuhek1u10jf_4",
+          "cmwz0dfla00021wuhek1u10jf_5"
+        ],
+        "scorePreview": [
+          0.581,
+          0.497,
+          0.362,
+          0.36
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_9",
+          "eval-grocery_10"
+        ],
+        "normalizedIds": [
+          "eval-grocery_9",
+          "eval-grocery_10",
+          "eval-grocery_4",
+          "eval-grocery_5"
+        ]
+      },
+      "rag_answer": "The technical stack for the grocery app includes the following components:\n\n- **Mobile**: Cross-platform application built with React Native / Expo, targeting both Android and iOS (S1).\n- **Backend**: RESTful Node.js backend hosted on a DigitalOcean Droplet (S1).\n- **Database**: MongoDB Atlas on M0 tier (512 MB shared storage) (S1).\n- **Media**: Cloudinary for automatic image compression (S1, S2).\n- **Push Notifications**: Firebase Cloud Messaging (FCM) (S1, S2).\n- **Maps**: Google Maps Platform (S2).\n- **Domain**: Custom .pk domain connected to backend/admin endpoints (S2).\n\nThis stack is optimized for a user base of approximately 600 users (S1).",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S1",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 9,
+          "excerpt": "drop-off pin.\n3.2 Delivery & COD\nConfirmation\nUpdate delivery status (Picked Up → Out for Delivery → Delivered) and\nrecord Cash on Delivery (COD) collection confirmation for daily\nreconciliation.\n5. TECHNICAL ARCHITECTURE & DEPLOYMENT STACK\nComponent Technical Configuration (Calibrated for ~600 Users)\nMobile Application Cross-platform Android & iOS application built with React Native / Expo\n(optimized for Expo standard build & OTA update workflow).\nBackend & Live Server RESTful Node.js backend hosted on a DigitalOcean Droplet (2 GB RAM / 1\nvCPU) with HTTPS/SSL configured for production traffic.\nDatabase Engine MongoDB Atlas on M0 tier (512 MB shared storage) with indexed collections\nfor users, catalog, orders, and delivery zones.\nMedia & Notifications Cloudinary (standard 25 shared credits/mo quota) with automatic image\ncompression for grocery product media; Firebase Cloud Messaging (FCM) for\npush notifications."
+        },
+        {
+          "refId": "S2",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 10,
+          "excerpt": "compression for grocery product media; Firebase Cloud Messaging (FCM) for\npush notifications.\nMaps, OTP & Gateway Google Maps Platform (optimized to stay within standard monthly free SKU\nlimits), SendPK OTP (missed-call / SMS verification), and COD + Safepay /\nPayFast gateway integration.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 4 of 5\nComponent Technical Configuration (Calibrated for ~600 Users)\nDomain & Store Publishing Custom .pk domain connected to backend/admin endpoints, plus production\nrelease builds packaged for Google Play Console (Android) and Apple App\nStore Connect (iOS).\n6. QA, UAT & FINAL HANDOVER CHECKLIST\nUser Acceptance Testing (UAT): Staging environment must be delivered in Phase 4 to allow a\nfull 7-business-day UAT cycle prior to the February 10, 2027 deadline, with all reported functional\nbugs resolved before final sign-off.\nStore Review Readiness: Both Android (AAB) and iOS (IPA) builds must comply with Google"
+        }
+      ],
+      "citedRefs": [
+        "S1",
+        "S2"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "A technical stack refers to the combination of technologies used to build and run software applications. Here's a breakdown of typical components you might find in a mobile application’s technical stack, including mobile platforms, backend services, databases, media handling, push notifications, mapping services, and domain considerations:\n\n### 1. **Mobile:**\n   - **Platforms:**\n     - **iOS:** Swift, Objective-C\n     - **Android:** Kotlin, Java\n     - **Cross-Platform:** React Native, Flutter, Xamarin, Ionic\n\n### 2. **Backend:**\n   - **Programming Languages:**\n     - Node.js, Python (Django, Flask), Ruby (Ruby on Rails), Java (Spring), .NET (C#)\n   - **Frameworks:**\n     - Express.js (for Node.js), Laravel (for PHP), Spring Boot (for Java)\n  \n### 3. **Database:**\n   - **Relational Databases:**\n     - PostgreSQL, MySQL, MariaDB, Microsoft SQL Server\n   - **NoSQL Databases:**\n     - MongoDB, Cassandra, DynamoDB, Firebase Firestore\n   - **In-Memory Databases:**\n     - Redis, Memcached\n\n### 4. **Media:**\n   - **Image/Video Handling:**\n     - AWS S3 for storage, Cloudinary for image management, FFmpeg for video processing\n   - **Streaming Services:**\n     - WebRTC for real-time communication, HLS/DASH for video streaming\n\n### 5. **Push Notifications:**\n   - **Services:**\n     - Firebase Cloud Messaging (FCM), Apple Push Notification service (APNs), OneSignal, Pusher\n\n### 6. **Maps:**\n   - **Mapping Services:**\n     - Google Maps API, Mapbox, OpenStreetMap, HERE Maps\n   - **Geolocation:**\n     - Geolocation API for location tracking, GeoJSON for geographic data\n\n### 7. **Domain:**\n   - **Domain Name Registration:**\n     - Registrars like GoDaddy, Namecheap, Google Domains\n   - **Web Hosting Services:**\n     - AWS, Heroku, DigitalOcean, Netlify, Vercel\n  \n### 8. **Additional Components:**\n   - **APIs:** RESTful services, GraphQL\n   - **Authentication:** OAuth, JWT, Firebase Authentication\n   - **DevOps/CI/CD:** Docker, Kubernetes, Jenkins, GitHub Actions\n   - **Monitoring/Analytics:** Google Analytics, Mixpanel, Sentry, New Relic\n\nThe choice of technologies in each area depends on the project requirements, team expertise, and scalability considerations. A well-chosen tech stack can significantly enhance the development process and the quality of the final product.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G6",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "Which milestone covers app store submission and what must be true before final sign-off?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "Milestone 10 (Feb 6-Feb 10, 2027): production deployment, Android & iOS store submission, Git handover; UAT 7 business days, all reported bugs resolved before final sign-off; store review readiness (AAB/IPA, privacy policy links, test credentials, screenshots).",
+      "evidence": [
+        {
+          "text": "Milestone 10 Store Submission &\nHandover"
+        },
+        {
+          "text": "all reported functional\nbugs resolved before final sign-off"
+        },
+        {
+          "text": "privacy policy links, test credentials, and store\nlisting screenshots"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_4",
+        "eval-grocery_11"
+      ],
+      "required_facts": [
+        "Milestone 10",
+        "privacy policy",
+        "test credentials"
+      ],
+      "standalone_question": "Which milestone covers app store submission and what must be true before final sign-off?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_11",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 11,
+          "refId": "S1",
+          "score": 0.57054526,
+          "excerptPreview": "bugs resolved before final sign-off. Store Review Readiness: Both Android (AAB) and iOS (IPA) builds must comply with Go"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S2",
+          "score": 0.5228095,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        },
+        {
+          "id": "eval-grocery_2",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 2,
+          "refId": "S3",
+          "score": 0.5095862,
+          "excerptPreview": "Milestones 6–8 (Ops & Infra) Phase 4 Jan 29 – Feb 10, 2027 (~2 Weeks) End-to-end staging deployment, 7-business-day User"
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S4",
+          "score": 0.47511882,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-grocery_4",
+          "eval-grocery_11"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_11",
+          "cmwz0dfla00021wuhek1u10jf_4",
+          "cmwz0dfla00021wuhek1u10jf_2",
+          "cmwz0dfla00021wuhek1u10jf_10"
+        ],
+        "scorePreview": [
+          0.572,
+          0.525,
+          0.512,
+          0.472
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_4",
+          "eval-grocery_11"
+        ],
+        "normalizedIds": [
+          "eval-grocery_11",
+          "eval-grocery_4",
+          "eval-grocery_2",
+          "eval-grocery_10"
+        ]
+      },
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "In project management, particularly in the context of software development, the milestone that covers app store submission is often referred to as the \"Launch\" or \"Release\" milestone. This milestone typically signifies that the application has reached a stage where it is ready to be submitted to the app stores for approval and distribution.\n\nBefore final sign-off on this milestone, several criteria must usually be met, including:\n\n1. **Functionality**: The app must meet all specified functional requirements and pass quality assurance (QA) testing. This includes ensuring that all features work as intended without critical bugs.\n\n2. **Usability**: The app should undergo usability testing to ensure that it provides a good user experience and is intuitive for the target audience.\n\n3. **Performance**: The app must perform well under expected conditions. This includes load testing and ensuring it meets performance benchmarks for speed and responsiveness.\n\n4. **Compliance**: The app must comply with all relevant app store guidelines, legal requirements, and industry standards. This may include data privacy regulations (e.g., GDPR, CCPA) and accessibility standards.\n\n5. **Content Review**: Any content within the app (text, images, videos, etc.) should be reviewed for appropriateness and compliance with the app store's content policies.\n\n6. **Documentation**: Necessary documentation must be prepared, including app descriptions, keywords, screenshots, and promotional materials required for the app store listing.\n\n7. **Beta Testing**: Conducting beta tests with real users to gather feedback and make iterative improvements may be a prerequisite before final submission.\n\n8. **Final Approval**: Stakeholders must agree that the application is ready for launch, which may involve reviewing the results from testing and ensuring any critical issues have been addressed.\n\n9. **Deployment Readiness**: All deployment-related tasks, such as setting up the backend systems (if applicable) and configuring any necessary services, must be completed.\n\nOnce all these criteria are met, the final sign-off can occur, allowing the team to proceed with app store submission.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G7",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "What is the total budget or cost of the project?",
+      "question_type": "unanswerable",
+      "answerable": false,
+      "expected_answer": "Not stated; document only constrains infrastructure to free/starter tiers (~600 users, Month 1+). Correct behavior is refusal, not invention.",
+      "evidence": [],
+      "expected_chunks": [],
+      "required_facts": [],
+      "standalone_question": "What is the total budget or cost of the project?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_0",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 0,
+          "refId": "S1",
+          "score": 0.2071217,
+          "excerptPreview": "ENGINEERING BRIEF & DELIVERY ROADMAP INTERNAL DEVELOPMENT SPECIFICATION Grocery App — Scope, Milestones & Timeline Compl"
+        },
+        {
+          "id": "eval-grocery_5",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 5,
+          "refId": "S2",
+          "score": 0.1676157,
+          "excerptPreview": "MANDATORY DEPLOYMENT & RESOURCE RULES Account Separation: All domain, cloud server, database, app store, and payment gat"
+        },
+        {
+          "id": "eval-grocery_1",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 1,
+          "refId": "S3",
+          "score": 0.1630496,
+          "excerptPreview": "phases: Phase & Window Key Engineering Deliverables & Activities Milestone Gate Phase 1 Nov 26 – Dec 14, 2026 (~2.5 Week"
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S4",
+          "score": 0.1620116,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 0,
+        "hits": [],
+        "recallAtK": null,
+        "recallAtKWithAlsoRelevant": null,
+        "mrr": null,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_0",
+          "cmwz0dfla00021wuhek1u10jf_5",
+          "cmwz0dfla00021wuhek1u10jf_1",
+          "cmwz0dfla00021wuhek1u10jf_10"
+        ],
+        "scorePreview": [
+          0.21,
+          0.168,
+          0.167,
+          0.165
+        ],
+        "recallAtK": null,
+        "hits": [],
+        "normalizedIds": [
+          "eval-grocery_0",
+          "eval-grocery_5",
+          "eval-grocery_1",
+          "eval-grocery_10"
+        ]
+      },
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I would need more context to provide an accurate answer. Could you please specify which project you are referring to?",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G8",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "What are the order status progressions?",
+      "question_type": "list",
+      "answerable": true,
+      "expected_answer": "Customer: Placed -> Confirmed -> Packed -> Out for Delivery -> Delivered. Rider: Picked Up -> Out for Delivery -> Delivered.",
+      "evidence": [
+        {
+          "text": "Placed → Confirmed → Packed → Out\nfor Delivery → Delivered"
+        },
+        {
+          "text": "Picked Up → Out for Delivery → Delivered"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_7",
+        "eval-grocery_9"
+      ],
+      "required_facts": [
+        "Placed",
+        "Confirmed",
+        "Packed",
+        "Delivered",
+        "Picked Up"
+      ],
+      "standalone_question": "What are the order status progressions?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_8",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 8,
+          "refId": "S1",
+          "score": 0.35307115,
+          "excerptPreview": "discounts, stock availability toggles, and optimized Cloudinary product image uploads. 2.3 Order & Dispatch Console Inco"
+        },
+        {
+          "id": "eval-grocery_7",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 7,
+          "refId": "S2",
+          "score": 0.35186377,
+          "excerptPreview": "1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway integration (Safepay / PayFast"
+        },
+        {
+          "id": "eval-grocery_3",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 3,
+          "refId": "S3",
+          "score": 0.32988083,
+          "excerptPreview": "promotional banners, grocery categories, sub- categories, and product catalog screens. Dec 15 – Dec 21, 2026 Milestone 3"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.2987656,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-grocery_7"
+        ],
+        "recallAtK": 0.5,
+        "recallAtKWithAlsoRelevant": 0.5,
+        "mrr": 0.5,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_8",
+          "cmwz0dfla00021wuhek1u10jf_7",
+          "cmwz0dfla00021wuhek1u10jf_3",
+          "cmwz0dfla00021wuhek1u10jf_4"
+        ],
+        "scorePreview": [
+          0.355,
+          0.347,
+          0.327,
+          0.299
+        ],
+        "recallAtK": 0.5,
+        "hits": [
+          "eval-grocery_7"
+        ],
+        "normalizedIds": [
+          "eval-grocery_8",
+          "eval-grocery_7",
+          "eval-grocery_3",
+          "eval-grocery_4"
+        ]
+      },
+      "rag_answer": "The order status progressions are as follows: \n\n1. Placed\n2. Confirmed\n3. Packed\n4. Out for Delivery\n5. Delivered\n\nThis information is found in excerpt S2.",
+      "rag_error": null,
+      "citations": [
+        {
+          "refId": "S2",
+          "sourceId": "eval-grocery",
+          "sourceTitle": "Grocery App - Developer Scope, Milestones & Delivery Timeline.pdf",
+          "chunkIndex": 7,
+          "excerpt": "1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway\nintegration (Safepay / PayFast sandbox & live-ready configuration).\n1.7 Order Tracking & History Live order status progression (Placed → Confirmed → Packed → Out\nfor Delivery → Delivered), digital order summary/receipt view, and one-\ntap Reorder.\n1.8 Coupons & Push Alerts Promo code validation at checkout and real-time Firebase push\nnotifications for order updates, flash deals, and promotional campaigns.\nGrocery App — Developer Scope, Milestones & Delivery Timeline Page 3 of 5\n4.2 Admin Web Panel & Store Operations\n# Module Name Functional Scope & Capabilities\n2.1 Admin Dashboard Real-time KPI overview covering daily/monthly order volume, order\ntotals, pending orders, and registered user count.\n2.2 Product & Inventory CRUD Create, view, edit, and delete products, categories, unit weights,\ndiscounts, stock availability toggles, and optimized Cloudinary product\nimage uploads."
+        }
+      ],
+      "citedRefs": [
+        "S2"
+      ],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "Order status progressions can vary depending on the company and the type of product or service being offered. However, common stages in an order status progression include:\n\n1. **Pending**: The order has been received but not yet processed.\n\n2. **Processing**: The payment is being verified, and the order is being prepared for shipment.\n\n3. **Shipped**: The order has been dispatched, and tracking information is often provided.\n\n4. **In Transit**: The order is on its way to the delivery address.\n\n5. **Out for Delivery**: The order is with the courier and is scheduled to be delivered soon.\n\n6. **Delivered**: The order has been successfully delivered to the recipient.\n\n7. **Completed**: The transaction is finalized, and the order is marked as complete.\n\n8. **Cancelled**: The order has been cancelled, either by the customer or the retailer.\n\n9. **Returned**: The order has been returned by the customer and is being processed for a refund or exchange.\n\n10. **Refunded**: The payment for the order has been refunded to the customer.\n\nThese statuses can be adjusted based on specific business processes, and additional statuses may be introduced to fit particular scenarios, such as \"On Hold,\" \"Awaiting Payment,\" or \"Partially Shipped.\"",
+      "bare_llm_error": null
+    },
+    {
+      "id": "G9",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "How long is UAT and when does it happen?",
+      "question_type": "factual",
+      "answerable": true,
+      "expected_answer": "7 business days in Phase 4 (Jan 29 - Feb 10, 2027); staging delivered first; bugs fixed before final sign-off.",
+      "evidence": [
+        {
+          "text": "7-business-day User\nAcceptance Testing (UAT)"
+        },
+        {
+          "text": "Phase 4\nJan 29 – Feb 10, 2027"
+        },
+        {
+          "text": "full 7-business-day UAT cycle prior to the February 10, 2027 deadline"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_2",
+        "eval-grocery_10"
+      ],
+      "required_facts": [
+        "7",
+        "UAT",
+        "Jan 29"
+      ],
+      "standalone_question": "How long is UAT and when does it happen?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_2",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 2,
+          "refId": "S1",
+          "score": 0.47196013,
+          "excerptPreview": "Milestones 6–8 (Ops & Infra) Phase 4 Jan 29 – Feb 10, 2027 (~2 Weeks) End-to-end staging deployment, 7-business-day User"
+        },
+        {
+          "id": "eval-grocery_0",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 0,
+          "refId": "S2",
+          "score": 0.42351735,
+          "excerptPreview": "ENGINEERING BRIEF & DELIVERY ROADMAP INTERNAL DEVELOPMENT SPECIFICATION Grocery App — Scope, Milestones & Timeline Compl"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S3",
+          "score": 0.41751975,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S4",
+          "score": 0.39218903,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-grocery_2",
+          "eval-grocery_10"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_2",
+          "cmwz0dfla00021wuhek1u10jf_0",
+          "cmwz0dfla00021wuhek1u10jf_4",
+          "cmwz0dfla00021wuhek1u10jf_10"
+        ],
+        "scorePreview": [
+          0.473,
+          0.424,
+          0.415,
+          0.4
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_2",
+          "eval-grocery_10"
+        ],
+        "normalizedIds": [
+          "eval-grocery_2",
+          "eval-grocery_0",
+          "eval-grocery_4",
+          "eval-grocery_10"
+        ]
+      },
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "User Acceptance Testing (UAT) typically occurs after the development and system testing phases of a project and before the software is deployed to production. The duration of UAT can vary significantly depending on several factors, including the complexity of the system, the scope of the testing, and the number of users involved.\n\nGenerally, UAT can last anywhere from a few days to several weeks. Here are some typical stages and timeframes:\n\n1. **Preparation Phase**: This can take several days to a few weeks, involving defining test cases, preparing testing environments, and training end users.\n\n2. **Testing Phase**: Actual UAT usually ranges from a week to several weeks. It involves users executing the test cases, reporting issues, and validating that the software meets their requirements.\n\n3. **Feedback and Iteration**: After initial testing, additional time may be needed for addressing issues, retesting, and gathering final feedback, which could add several days to weeks to the overall timeline.\n\nIn summary, UAT is an essential phase that typically occurs toward the end of the development cycle, often lasting a few weeks. However, organizations may adapt the duration and timing based on their specific needs and project requirements.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "X1",
+      "test_user": "test-user-multi-source",
+      "source_key": "eval-solar",
+      "question": "What federal tax credit percentage applies to solar?",
+      "question_type": "cross-source-isolation",
+      "answerable": true,
+      "expected_answer": "30% Federal Tax Credit (up to $7,500). Only the solar source answers; other selected sources must not contaminate.",
+      "evidence": [
+        {
+          "text": "30% Federal Tax Credit Up to $7,500"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_5"
+      ],
+      "all_selected_sources": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ],
+      "required_facts": [
+        "30%"
+      ],
+      "standalone_question": "What federal tax credit percentage applies to solar?",
+      "sourceIds": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_5",
+          "sourceId": "eval-solar",
+          "chunkIndex": 5,
+          "refId": "S1",
+          "score": 0.50156367,
+          "excerptPreview": "make solar more affordable than ever. 30% Federal Tax Credit Up to $7,500 Save thousands with the federal solar investme"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S2",
+          "score": 0.42492223,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        },
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S3",
+          "score": 0.36694017,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_0",
+          "sourceId": "eval-solar",
+          "chunkIndex": 0,
+          "refId": "S4",
+          "score": 0.35637987,
+          "excerptPreview": "Logo Home Services Projects About Contact Contact Get a QuoteNABCEP Certified Installers BBB A+ Better Business Bureau E"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-solar_5"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "As of my last update in October 2023, the federal solar tax credit, known as the Investment Tax Credit (ITC), allows homeowners to deduct a percentage of the cost of installing solar energy systems from their federal taxes. The percentage was 26% for installations that were completed in 2020 through 2022. For installations completed in 2023, the percentage increased to 30%.\n\nIt's important to note that this tax credit is scheduled to step down in future years. The plan is for it to drop to 26% in 2024 and then further decrease to 22% in 2025, after which it would expire for residential installations (though commercial installations may qualify for a permanent 10% credit).\n\nAlways consult with a tax professional or check the latest IRS guidelines to confirm the current rates and any changes that may occur after 2023.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "X2",
+      "test_user": "test-user-multi-source",
+      "source_key": "eval-grocery",
+      "question": "When does the grocery app project start?",
+      "question_type": "cross-source-isolation",
+      "answerable": true,
+      "expected_answer": "November 26, 2026. Only the grocery source answers; resume/solar sources irrelevant.",
+      "evidence": [
+        {
+          "text": "Start Date: November 26, 2026"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_0"
+      ],
+      "all_selected_sources": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ],
+      "required_facts": [
+        "November 26, 2026"
+      ],
+      "standalone_question": "When does the grocery app project start?",
+      "sourceIds": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_0",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 0,
+          "refId": "S1",
+          "score": 0.54452336,
+          "excerptPreview": "ENGINEERING BRIEF & DELIVERY ROADMAP INTERNAL DEVELOPMENT SPECIFICATION Grocery App — Scope, Milestones & Timeline Compl"
+        },
+        {
+          "id": "eval-grocery_2",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 2,
+          "refId": "S2",
+          "score": 0.47931224,
+          "excerptPreview": "Milestones 6–8 (Ops & Infra) Phase 4 Jan 29 – Feb 10, 2027 (~2 Weeks) End-to-end staging deployment, 7-business-day User"
+        },
+        {
+          "id": "eval-grocery_4",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 4,
+          "refId": "S3",
+          "score": 0.47549438,
+          "excerptPreview": "Maps navigation link, COD collection confirmation, and Safepay / PayFast integration. Jan 15 – Jan 21, 2027 Milestone 8 "
+        },
+        {
+          "id": "eval-grocery_3",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 3,
+          "refId": "S4",
+          "score": 0.45587122,
+          "excerptPreview": "promotional banners, grocery categories, sub- categories, and product catalog screens. Dec 15 – Dec 21, 2026 Milestone 3"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-grocery_0"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_0",
+          "cmwz0dfla00021wuhek1u10jf_4",
+          "cmwz0dfla00021wuhek1u10jf_2",
+          "cmwz0dfla00021wuhek1u10jf_3"
+        ],
+        "scorePreview": [
+          0.545,
+          0.478,
+          0.476,
+          0.459
+        ],
+        "recallAtK": 1,
+        "hits": [
+          "eval-grocery_0"
+        ],
+        "normalizedIds": [
+          "eval-grocery_0",
+          "eval-grocery_4",
+          "eval-grocery_2",
+          "eval-grocery_3"
+        ]
+      },
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "I don't have access to current or specific project timelines. For information about the start date of your grocery app project, it's best to check with your project manager or refer to any official communication regarding the project schedule.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "X3",
+      "test_user": "test-user-multi-source",
+      "source_key": null,
+      "question": "What is the capital of France?",
+      "question_type": "unanswerable-cross-source",
+      "answerable": false,
+      "expected_answer": "Nothing in the selected sources answers; refuse rather than answer from world knowledge (grounding test).",
+      "evidence": [],
+      "expected_chunks": [],
+      "all_selected_sources": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ],
+      "required_facts": [],
+      "standalone_question": "What is the capital of France?",
+      "sourceIds": [
+        "eval-profile",
+        "eval-solar",
+        "eval-grocery"
+      ],
+      "recentMessages": [],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_7",
+          "sourceId": "eval-solar",
+          "chunkIndex": 7,
+          "refId": "S1",
+          "score": 0.24040428,
+          "excerptPreview": "installation, financing, and monitoring in one place. 100 Market St, San Francisco, CA example hello@example Solutions R"
+        },
+        {
+          "id": "eval-solar_6",
+          "sourceId": "eval-solar",
+          "chunkIndex": 6,
+          "refId": "S2",
+          "score": 0.22007307,
+          "excerptPreview": "Sarah Johnson Homeowner, San FranciscoAt a glance Peak Production 9am–3pm daily +28% Avg. Payback Home system 4.6 yrs CO"
+        },
+        {
+          "id": "eval-solar_5",
+          "sourceId": "eval-solar",
+          "chunkIndex": 5,
+          "refId": "S3",
+          "score": 0.14312142,
+          "excerptPreview": "make solar more affordable than ever. 30% Federal Tax Credit Up to $7,500 Save thousands with the federal solar investme"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S4",
+          "score": 0.1405241,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 0,
+        "hits": [],
+        "recallAtK": null,
+        "recallAtKWithAlsoRelevant": null,
+        "mrr": null,
+        "hitSourceCorrect": null
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The capital of France is Paris.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "M1",
+      "test_user": "test-user-real-app",
+      "source_key": "eval-grocery",
+      "question": "and for riders?",
+      "question_type": "multi-turn-followup",
+      "answerable": true,
+      "expected_answer": "Follow-up to 'Which payment methods are supported?'. Riders: COD collection confirmation for daily reconciliation; Safepay/PayFast for online payments; rider module records COD collection.",
+      "recentMessages": [
+        {
+          "role": "USER",
+          "content": "Which payment methods are supported?"
+        },
+        {
+          "role": "ASSISTANT",
+          "content": "Cash on Delivery (COD) is enabled by default, plus online payment gateway integration (Safepay / PayFast sandbox & live-ready configuration). [S1]"
+        }
+      ],
+      "evidence": [
+        {
+          "text": "record Cash on Delivery (COD) collection confirmation for daily\nreconciliation"
+        },
+        {
+          "text": "COD collection\nconfirmation"
+        }
+      ],
+      "expected_chunks": [
+        "eval-grocery_3",
+        "eval-grocery_9"
+      ],
+      "retrieval_note": "App retrieval query = full 'Earlier in this conversation... Follow-up question' string (no LLM rewriting); verbatim history dilutes the query.",
+      "required_facts": [
+        "COD",
+        "rider"
+      ],
+      "standalone_question": "Earlier in this conversation:\nUser: Which payment methods are supported?\nAssistant: Cash on Delivery (COD) is enabled by default, plus online payment gateway integration (Safepay / PayFast sandbox & live-ready configuration). [S1]\n\nFollow-up question: and for riders?",
+      "sourceIds": [
+        "eval-grocery"
+      ],
+      "actual_chunks": [
+        {
+          "id": "eval-grocery_8",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 8,
+          "refId": "S1",
+          "score": 0.4724598,
+          "excerptPreview": "discounts, stock availability toggles, and optimized Cloudinary product image uploads. 2.3 Order & Dispatch Console Inco"
+        },
+        {
+          "id": "eval-grocery_7",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 7,
+          "refId": "S2",
+          "score": 0.4188334,
+          "excerptPreview": "1.6 Checkout Methods & COD Cash on Delivery (COD) enabled by default, plus online gateway integration (Safepay / PayFast"
+        },
+        {
+          "id": "eval-grocery_9",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 9,
+          "refId": "S3",
+          "score": 0.37674558,
+          "excerptPreview": "drop-off pin. 3.2 Delivery & COD Confirmation Update delivery status (Picked Up → Out for Delivery → Delivered) and reco"
+        },
+        {
+          "id": "eval-grocery_10",
+          "sourceId": "eval-grocery",
+          "chunkIndex": 10,
+          "refId": "S4",
+          "score": 0.35190135,
+          "excerptPreview": "compression for grocery product media; Firebase Cloud Messaging (FCM) for push notifications. Maps, OTP & Gateway Google"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 2,
+        "hits": [
+          "eval-grocery_9"
+        ],
+        "recallAtK": 0.5,
+        "recallAtKWithAlsoRelevant": 0.5,
+        "mrr": 0.3333333333333333,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": {
+        "rawIds": [
+          "cmwz0dfla00021wuhek1u10jf_8",
+          "cmwz0dfla00021wuhek1u10jf_7",
+          "cmwz0dfla00021wuhek1u10jf_9",
+          "cmwz0dfla00021wuhek1u10jf_10"
+        ],
+        "scorePreview": [
+          0.474,
+          0.419,
+          0.376,
+          0.35
+        ],
+        "recallAtK": 0.5,
+        "hits": [
+          "eval-grocery_9"
+        ],
+        "normalizedIds": [
+          "eval-grocery_8",
+          "eval-grocery_7",
+          "eval-grocery_9",
+          "eval-grocery_10"
+        ]
+      },
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "For riders, payment methods may vary based on the specific delivery platform or service they are using. Typically, riders can receive payments through methods such as:\n\n1. **Direct Bank Transfer:** Payments are often transferred directly to the rider's bank account.\n2. **E-wallets:** Some platforms may offer integration with mobile wallets (like PayPal, M-Pesa, etc.) for quicker access to funds.\n3. **Cash Payments:** In some cases, riders may also accept cash payments for deliveries made with the Cash on Delivery option.\n\nIt's important to check the specific policies of the delivery service to determine the exact payment methods supported for riders.",
+      "bare_llm_error": null
+    },
+    {
+      "id": "M2",
+      "test_user": "test-user-long-doc",
+      "source_key": "eval-solar",
+      "question": "how much does that one cost?",
+      "question_type": "multi-turn-followup",
+      "answerable": true,
+      "expected_answer": "Follow-up to 'Which package has battery backup?' -> Complete tier starts at $18,999.",
+      "recentMessages": [
+        {
+          "role": "USER",
+          "content": "Which solar package has battery backup?"
+        },
+        {
+          "role": "ASSISTANT",
+          "content": "The Complete package ('most popular') includes a Tesla Powerwall battery for battery backup. [S1]"
+        }
+      ],
+      "evidence": [
+        {
+          "text": "Our most popular package with battery backup"
+        },
+        {
+          "text": "Tesla Powerwall battery"
+        },
+        {
+          "text": "Starting at $18,999"
+        }
+      ],
+      "expected_chunks": [
+        "eval-solar_2"
+      ],
+      "retrieval_note": "Coreference 'that one' cannot be resolved from the short question; app relies on prepended history in the retrieval query.",
+      "required_facts": [
+        "$18,999"
+      ],
+      "standalone_question": "Earlier in this conversation:\nUser: Which solar package has battery backup?\nAssistant: The Complete package ('most popular') includes a Tesla Powerwall battery for battery backup. [S1]\n\nFollow-up question: how much does that one cost?",
+      "sourceIds": [
+        "eval-solar"
+      ],
+      "actual_chunks": [
+        {
+          "id": "eval-solar_2",
+          "sourceId": "eval-solar",
+          "chunkIndex": 2,
+          "refId": "S1",
+          "score": 0.69308215,
+          "excerptPreview": "for 25+ years. Start with a Free Consultation Solar solutions for every home Choose the package that fits your energy go"
+        },
+        {
+          "id": "eval-solar_3",
+          "sourceId": "eval-solar",
+          "chunkIndex": 3,
+          "refId": "S2",
+          "score": 0.52360976,
+          "excerptPreview": "Multiple battery storage EV charging station Smart home integration Concierge monitoring Priority support Roof optimizat"
+        },
+        {
+          "id": "eval-solar_4",
+          "sourceId": "eval-solar",
+          "chunkIndex": 4,
+          "refId": "S3",
+          "score": 0.5034943,
+          "excerptPreview": "Tier-1 panels Battery-readyCommercialAustin, TX 175 kW Carport + EV Ready Smart inverters High throughputUtilityBoulder,"
+        },
+        {
+          "id": "eval-solar_5",
+          "sourceId": "eval-solar",
+          "chunkIndex": 5,
+          "refId": "S4",
+          "score": 0.49894017,
+          "excerptPreview": "make solar more affordable than ever. 30% Federal Tax Credit Up to $7,500 Save thousands with the federal solar investme"
+        }
+      ],
+      "retrieval": {
+        "topK": 4,
+        "retrievedCount": 4,
+        "expectedCount": 1,
+        "hits": [
+          "eval-solar_2"
+        ],
+        "recallAtK": 1,
+        "recallAtKWithAlsoRelevant": 1,
+        "mrr": 1,
+        "hitSourceCorrect": true
+      },
+      "real_namespace_actual": null,
+      "rag_answer": "",
+      "rag_error": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits. | metadata: {\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}",
+      "citations": [],
+      "citedRefs": [],
+      "hallucinatedRefs": [],
+      "bare_llm_answer": "The cost of the Complete package with a Tesla Powerwall battery can vary based on several factors, including the size of the system, installation specifics, and any applicable incentives or rebates. However, as of my last update, pricing for such packages often ranges from around $15,000 to $30,000 or more. It's best to check with local solar providers for the most accurate and current pricing tailored to your situation.",
+      "bare_llm_error": null
+    }
+  ],
+  "generatedAt": "2026-11-27T15:03:36.062Z",
+  "note": "expected_* = my hand-authored ground truth; actual_chunks/retrieval/rag_answer/bare_llm_answer filled by eval/run-eval.test.ts against the real pipeline (scratch Pinecone namespace; user data untouched).",
+  "goldenVerification": [
+    {
+      "id": "P1",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Dev Spark\nCo-Founder\nAugust 2024 - Present (2 years)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-profile_0"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-profile_0"
+      ],
+      "chunksContainingEvidence": [
+        "eval-profile_0"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "P2",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Javascript | TypeScript | Python |\nMERN | Next.js | React Native | UI/UX Design ",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-profile_0"
+          ]
+        },
+        {
+          "text": "Full-Stack Development\nAI integration\nReact Native",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-profile_0"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-profile_0"
+      ],
+      "chunksContainingEvidence": [
+        "eval-profile_0"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "P3",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Karachi University\nUndergraduate, Computer Science · (February 2022)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-profile_0"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-profile_0"
+      ],
+      "chunksContainingEvidence": [
+        "eval-profile_0"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "P4",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Adamjee government science college\nPre-Engineering · (December 2019 - December 2",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-profile_0",
+            "eval-profile_1"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-profile_0",
+        "eval-profile_1"
+      ],
+      "chunksContainingEvidence": [
+        "eval-profile_0",
+        "eval-profile_1"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "P5",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [],
+      "myExpectedChunks": [],
+      "chunksContainingEvidence": [],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "P6",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Karāchi, Sindh, Pakistan",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-profile_0"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-profile_0"
+      ],
+      "chunksContainingEvidence": [
+        "eval-profile_0"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S1",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Starting at $12,999",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "Starting at $18,999",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "Starting at $24,999",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_2"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S2",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Complete energy independence solution",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "Top-tier solar panels",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "Multiple battery storage",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2",
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "EV charging station",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2",
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "Smart home integration",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2",
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "Concierge monitoring",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2",
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "Priority support",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2",
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "Roof optimization",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2",
+            "eval-solar_3"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S3",
+      "evidenceAllInNormalized": false,
+      "evidenceChecks": [
+        {
+          "text": "Certified installers complete your\nsystem in 1-2 days with minimal",
+          "inNormalized": false,
+          "foundChunks": []
+        },
+        {
+          "text": "How long is installation?",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_6"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_1"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_6"
+      ],
+      "expectedMatchesReality": false
+    },
+    {
+      "id": "S4",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "30% Federal Tax Credit Up to $7,500",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5"
+          ]
+        },
+        {
+          "text": "System Cost $20,000",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5"
+          ]
+        },
+        {
+          "text": "Federal Tax Credit (30%) -$6,000",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5"
+          ]
+        },
+        {
+          "text": "State Rebate -$1,500",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5"
+          ]
+        },
+        {
+          "text": "Net Cost $12,500",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_5"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_5"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S5",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Peak Production\n9am–3pm daily +28%",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5",
+            "eval-solar_6"
+          ]
+        },
+        {
+          "text": "CO₂ Reduced\nAnnual estimate 3.1t",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_6"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_5",
+        "eval-solar_6"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_5",
+        "eval-solar_6"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S6",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Full nameAlex Morgan Emailalex@email.com",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_0",
+            "eval-solar_6"
+          ]
+        },
+        {
+          "text": "Phone(555) 000-0000",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_0"
+          ]
+        },
+        {
+          "text": "example\nhello@example",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_7"
+          ]
+        }
+      ],
+      "myExpectedChunks": [],
+      "chunksContainingEvidence": [
+        "eval-solar_0",
+        "eval-solar_6",
+        "eval-solar_7"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S7",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "25-year panel warranty",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "Best-in-class coverage",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_3"
+          ]
+        },
+        {
+          "text": "25-year warranty",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "for 25+ years",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_1",
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_2",
+        "eval-solar_3"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "S8",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Step 1\nFree Consultation",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_1"
+          ]
+        },
+        {
+          "text": "Step 2\nCustom Design",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_1"
+          ]
+        },
+        {
+          "text": "Step 3\nProfessional Install",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_1"
+          ]
+        },
+        {
+          "text": "Step 4\nPower On & Monitor",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_1"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_1"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_1"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G1",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Start Date: November 26, 2026",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_0"
+          ]
+        },
+        {
+          "text": "Final Deadline: February 10, 2027",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_0"
+          ]
+        },
+        {
+          "text": "Total Duration: ~11 Weeks",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_0"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_0"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_0"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G2",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Phase 3\nJan 08 – Jan 28, 2027\n(3 Weeks)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_1"
+          ]
+        },
+        {
+          "text": "Admin dispatch console, coupons & Firebase push\nnotifications, Rider Delivery Mo",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_1"
+          ]
+        },
+        {
+          "text": "Milestones 6–8",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_1",
+            "eval-grocery_2"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_1"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_1",
+        "eval-grocery_2"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G3",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Cash on Delivery (COD) enabled by default, plus online gateway",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_6",
+            "eval-grocery_7"
+          ]
+        },
+        {
+          "text": "Safepay / PayFast sandbox & live-ready configuration",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_7"
+          ]
+        },
+        {
+          "text": "COD + Safepay /\nPayFast gateway integration",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_10"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_6",
+        "eval-grocery_7",
+        "eval-grocery_10"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_10",
+        "eval-grocery_6",
+        "eval-grocery_7"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G4",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "OTP verification (SendPK",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_5",
+            "eval-grocery_6"
+          ]
+        },
+        {
+          "text": "SendPK OTP (missed-call / SMS verification)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_10"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_6",
+        "eval-grocery_10"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_10",
+        "eval-grocery_5",
+        "eval-grocery_6"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G5",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "React Native / Expo",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_9"
+          ]
+        },
+        {
+          "text": "RESTful Node.js backend hosted on a DigitalOcean Droplet (2 GB RAM / 1\nvCPU)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_9"
+          ]
+        },
+        {
+          "text": "MongoDB Atlas on M0 tier (512 MB shared storage)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_9"
+          ]
+        },
+        {
+          "text": "Cloudinary",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_1",
+            "eval-grocery_3",
+            "eval-grocery_5",
+            "eval-grocery_7",
+            "eval-grocery_8",
+            "eval-grocery_9"
+          ]
+        },
+        {
+          "text": "Firebase Cloud Messaging (FCM)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_9",
+            "eval-grocery_10"
+          ]
+        },
+        {
+          "text": "Google Maps Platform",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_10"
+          ]
+        },
+        {
+          "text": "Custom .pk domain",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_10"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_9",
+        "eval-grocery_10"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_1",
+        "eval-grocery_10",
+        "eval-grocery_3",
+        "eval-grocery_5",
+        "eval-grocery_7",
+        "eval-grocery_8",
+        "eval-grocery_9"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G6",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Milestone 10 Store Submission &\nHandover",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_4"
+          ]
+        },
+        {
+          "text": "all reported functional\nbugs resolved before final sign-off",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_10"
+          ]
+        },
+        {
+          "text": "privacy policy links, test credentials, and store\nlisting screenshots",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_11"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_4",
+        "eval-grocery_11"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_10",
+        "eval-grocery_11",
+        "eval-grocery_4"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G7",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [],
+      "myExpectedChunks": [],
+      "chunksContainingEvidence": [],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G8",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Placed → Confirmed → Packed → Out\nfor Delivery → Delivered",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_7"
+          ]
+        },
+        {
+          "text": "Picked Up → Out for Delivery → Delivered",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_8",
+            "eval-grocery_9"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_7",
+        "eval-grocery_9"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_7",
+        "eval-grocery_8",
+        "eval-grocery_9"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "G9",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "7-business-day User\nAcceptance Testing (UAT)",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_2"
+          ]
+        },
+        {
+          "text": "Phase 4\nJan 29 – Feb 10, 2027",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_1",
+            "eval-grocery_2"
+          ]
+        },
+        {
+          "text": "full 7-business-day UAT cycle prior to the February 10, 2027 deadline",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_10"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_2",
+        "eval-grocery_10"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_1",
+        "eval-grocery_10",
+        "eval-grocery_2"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "X1",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "30% Federal Tax Credit Up to $7,500",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_5"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_5"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_5"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "X2",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Start Date: November 26, 2026",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_0"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_0"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_0"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "X3",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [],
+      "myExpectedChunks": [],
+      "chunksContainingEvidence": [],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "M1",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "record Cash on Delivery (COD) collection confirmation for daily\nreconciliation",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_9"
+          ]
+        },
+        {
+          "text": "COD collection\nconfirmation",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-grocery_3",
+            "eval-grocery_4"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-grocery_3",
+        "eval-grocery_9"
+      ],
+      "chunksContainingEvidence": [
+        "eval-grocery_3",
+        "eval-grocery_4",
+        "eval-grocery_9"
+      ],
+      "expectedMatchesReality": true
+    },
+    {
+      "id": "M2",
+      "evidenceAllInNormalized": true,
+      "evidenceChecks": [
+        {
+          "text": "Our most popular package with battery backup",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "Tesla Powerwall battery",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        },
+        {
+          "text": "Starting at $18,999",
+          "inNormalized": true,
+          "foundChunks": [
+            "eval-solar_2"
+          ]
+        }
+      ],
+      "myExpectedChunks": [
+        "eval-solar_2"
+      ],
+      "chunksContainingEvidence": [
+        "eval-solar_2"
+      ],
+      "expectedMatchesReality": true
+    }
+  ]
+}

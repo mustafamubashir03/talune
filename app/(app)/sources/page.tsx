@@ -1,34 +1,40 @@
-import { HugeiconsIcon } from "@hugeicons/react"
-import { BookOpen01Icon } from "@hugeicons/core-free-icons"
+import * as React from "react"
 
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Spinner } from "@/components/ui/spinner"
+import { SourceLibrary } from "@/modules/sources/components/source-library"
 
-export default function SourcesPage() {
+type SearchParams = Promise<{
+  workspaceId?: string | string[]
+}>
+
+export default function SourcesPage({
+  searchParams,
+}: {
+  searchParams: SearchParams
+}) {
   return (
-    <div className="flex flex-1 flex-col gap-8 p-6 lg:p-8">
-      <div className="space-y-1.5">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Sources
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          The documents and links behind your work.
-        </p>
-      </div>
+    <React.Suspense fallback={<SourcesFallback />}>
+      <SourcesFromParams searchParams={searchParams} />
+    </React.Suspense>
+  )
+}
 
-      <Card className="max-w-3xl">
-        <CardHeader className="items-center text-center">
-          <span className="mb-1 flex size-10 items-center justify-center rounded-2xl bg-chart-2/15 text-chart-4 dark:text-chart-2">
-            <HugeiconsIcon icon={BookOpen01Icon} strokeWidth={1.6} className="size-5" />
-          </span>
-          <CardTitle>No sources yet</CardTitle>
-          <CardDescription>Sources you add to a notebook will appear here.</CardDescription>
-        </CardHeader>
-      </Card>
+async function SourcesFromParams({
+  searchParams,
+}: {
+  searchParams: SearchParams
+}) {
+  const params = await searchParams
+  const workspaceId =
+    typeof params.workspaceId === "string" ? params.workspaceId : undefined
+
+  return <SourceLibrary workspaceId={workspaceId} />
+}
+
+function SourcesFallback() {
+  return (
+    <div className="flex min-h-64 items-center justify-center">
+      <Spinner className="size-5 text-muted-foreground" />
     </div>
   )
 }

@@ -7,6 +7,8 @@
     ],
     "allowJs": true,
     "module": "ESNext",
+  "baseUrl": ".",
+
     "moduleResolution": "bundler",
     "target": "ES2023",
     "strict": true,

@@ -6,10 +6,13 @@ import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 
 import { HugeiconsIcon } from "@hugeicons/react"
-import { MoonIcon, Sun01Icon } from "@hugeicons/core-free-icons"
+import {
+  MoonIcon,
+  Sun01Icon,
+} from "@hugeicons/core-free-icons"
 
 import { getRouteLabel } from "@/lib/navigation"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserButton } from "@/modules/auth/components/user-button"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -33,12 +36,26 @@ function AppBreadcrumb() {
   const pathname = usePathname() || "/"
 
   const crumbs = React.useMemo<Crumb[]>(() => {
-    const trail: Crumb[] = [{ label: "Workspace", href: "/" }]
-    let href = ""
+    const segments = pathname.split("/").filter(Boolean)
+    const trail: Crumb[] = [{ label: "Home", href: "/" }]
 
-    for (const segment of pathname.split("/").filter(Boolean)) {
-      href += `/${segment}`
-      trail.push({ label: getRouteLabel(segment), href })
+    for (let index = 0; index < segments.length; index++) {
+      const segment = segments[index]
+
+      if (segment === "workspace") {
+        const id = segments[index + 1]
+        trail.push({
+          label: "Workspace",
+          href: id ? `/workspace/${id}` : "/workspace",
+        })
+        if (id) index += 1
+        continue
+      }
+
+      trail.push({
+        label: getRouteLabel(segment),
+        href: `/${segments.slice(0, index + 1).join("/")}`,
+      })
     }
 
     return trail
@@ -122,11 +139,7 @@ export default function SiteHeader() {
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <ThemeToggle />
         <Separator orientation="vertical" className="mx-0.5 h-4" />
-        <Avatar size="sm">
-          <AvatarFallback className="bg-chart-2/15 text-[10px] font-semibold text-chart-4 dark:text-chart-2">
-            TW
-          </AvatarFallback>
-        </Avatar>
+        <UserButton />
       </div>
     </header>
   )

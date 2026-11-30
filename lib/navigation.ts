@@ -1,12 +1,10 @@
 import {
   BookOpen01Icon,
   Home01Icon,
-  Notebook01Icon,
 } from "@hugeicons/core-free-icons"
 
 export const workspaceNav = [
   { title: "Home", href: "/", icon: Home01Icon },
-  { title: "Notebooks", href: "/notebooks", icon: Notebook01Icon },
   { title: "Sources", href: "/sources", icon: BookOpen01Icon },
 ] as const
 

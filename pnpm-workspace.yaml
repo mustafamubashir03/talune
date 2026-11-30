@@ -2,5 +2,7 @@ allowBuilds:
   "@prisma/engines": true
   prisma: true
   esbuild: true
+  "tesseract.js": true
+  "@napi-rs/canvas": true
   sharp: false
   unrs-resolver: false

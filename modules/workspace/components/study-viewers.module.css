@@ -1,0 +1,89 @@
+.studyRoot {
+  --study-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  min-width: 0;
+}
+
+.cardScene {
+  perspective: 1400px;
+  touch-action: pan-y;
+  min-width: 0;
+}
+
+.cardDrag {
+  transition: transform 180ms var(--study-ease);
+  will-change: transform;
+}
+
+.cardDrag[data-dragging="true"] {
+  transition: none;
+}
+
+.cardInner {
+  display: grid;
+  min-width: 0;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--study-ease);
+}
+
+.cardInner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.cardFace {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 19rem;
+  max-height: min(58vh, 34rem);
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cardFaceBack {
+  transform: rotateY(180deg);
+  background: var(--muted);
+}
+
+.cardBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.progressTrack {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.progressFill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--chart-4);
+  transform-origin: left center;
+  transition: transform 240ms var(--study-ease);
+}
+
+@media (max-width: 640px) {
+  .cardFace {
+    min-height: 22rem;
+    max-height: 62vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardDrag,
+  .cardInner,
+  .progressFill {
+    transition-duration: 1ms;
+  }
+}

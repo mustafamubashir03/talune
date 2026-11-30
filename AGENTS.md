@@ -1,11 +1,3 @@
-I am building a web application using nextjs and shadcn ui. It is inspired by and mostly aligned to gemini notebook.
-
-I have nextjs application with shadcn stylings, components and themes already set.
-
-I have added app-shell,app-sidebar and site-header....You need to use existing theme and shadcn components and see the existing installations of libraries. Just fill these files with proper logics and beautiful ui.
-
-
-You need to use app shell and wrap my children in route to the app shell. the app shell would contain app header and app sidebar. Use authentic breadcrumbs and polishes that you can use. This is just the basic ui scaffolding we are doing so no fancy and over the top additions to what just I have said.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
