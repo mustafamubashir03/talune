@@ -10,6 +10,10 @@ import {
   Logout01Icon,
 } from "@hugeicons/core-free-icons"
 
+import { toast } from "sonner"
+
+import { GoogleIcon } from "@/components/brand/google-icon"
+import { authClient } from "@/lib/auth-client"
 import { clearQueryCache } from "@/lib/query/cache"
 import { signOut } from "@/modules/auth/actions"
 import { useAuthSession } from "@/modules/auth/hooks/use-auth-session"
@@ -53,6 +57,7 @@ function AccountAvatar({
 export function UserButton() {
   const { user } = useAuthSession()
   const [signingOut, startTransition] = React.useTransition()
+  const [linkingGoogle, setLinkingGoogle] = React.useState(false)
 
   const name = user?.name?.trim() || "Account"
   const email = user?.email?.trim()
@@ -85,6 +90,26 @@ export function UserButton() {
       clearQueryCache()
       await signOut()
     })
+  }, [])
+
+  const handleLinkGoogle = React.useCallback(async () => {
+    setLinkingGoogle(true)
+    try {
+      const result = await authClient.linkSocial({
+        provider: "google",
+        callbackURL: "/",
+        errorCallbackURL: "/",
+      })
+      if (result?.error) {
+        toast.error(result.error.message ?? "Google could not be connected.")
+        setLinkingGoogle(false)
+      } else if (result?.data?.url) {
+        window.location.assign(result.data.url)
+      }
+    } catch {
+      toast.error("Google could not be connected. Please try again.")
+      setLinkingGoogle(false)
+    }
   }, [])
 
   return (
@@ -136,6 +161,14 @@ export function UserButton() {
               </div>
             </div>
           </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={handleLinkGoogle}
+            disabled={linkingGoogle}
+          >
+            <GoogleIcon className="size-4" />
+            {linkingGoogle ? "Connecting Google…" : "Connect Google"}
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleSignOut} disabled={signingOut}>
             <HugeiconsIcon icon={Logout01Icon} strokeWidth={1.8} />

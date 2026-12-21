@@ -12,6 +12,7 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import { authClient } from "@/lib/auth-client"
+import { GoogleIcon } from "@/components/brand/google-icon"
 import { signIn, signUp } from "@/modules/auth/actions"
 import type { AuthActionState } from "@/modules/auth/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -57,14 +58,6 @@ const copy = {
     action: "Sign in",
     href: "/sign-in",
   },
-}
-
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
-      <path d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.42-1.67 4.16-5.27 4.16-3.17 0-5.76-2.62-5.76-5.86s2.59-5.86 5.76-5.86c1.8 0 3.01.77 3.7 1.43l2.52-2.43C16.97 3.97 14.77 3 12.17 3 6.99 3 2.8 7.19 2.8 12.38s4.19 9.38 9.37 9.38c5.41 0 9-3.8 9-9.16 0-.62-.07-1.09-.15-1.5Z" />
-    </svg>
-  )
 }
 
 function PasswordField({
@@ -118,14 +111,18 @@ function PasswordField({
 function AuthForm({
   mode,
   googleEnabled = false,
+  initialError = null,
 }: {
   mode: Mode
   googleEnabled?: boolean
+  initialError?: string | null
 }) {
   const action = mode === "sign-in" ? signIn : signUp
   const [state, formAction, pending] = useActionState(action, initialState)
   const [googlePending, setGooglePending] = React.useState(false)
-  const [googleError, setGoogleError] = React.useState<string | null>(null)
+  const [googleError, setGoogleError] = React.useState<string | null>(
+    initialError
+  )
   const text = copy[mode]
   const errorText = state.error ?? googleError
 
@@ -136,6 +133,7 @@ function AuthForm({
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/",
+        errorCallbackURL: "/sign-in",
       })
       if (result?.error) {
         setGoogleError(
@@ -177,7 +175,7 @@ function AuthForm({
               onClick={handleGoogle}
               disabled={pending || googlePending}
             >
-              {googlePending ? <Spinner /> : <GoogleIcon />}
+              {googlePending ? <Spinner /> : <GoogleIcon className="size-4" />}
               Continue with Google
             </Button>
             <div className="flex items-center gap-3">
@@ -249,8 +247,20 @@ function AuthForm({
   )
 }
 
-export function SignInForm({ googleEnabled }: { googleEnabled?: boolean }) {
-  return <AuthForm mode="sign-in" googleEnabled={googleEnabled} />
+export function SignInForm({
+  googleEnabled,
+  initialError,
+}: {
+  googleEnabled?: boolean
+  initialError?: string | null
+}) {
+  return (
+    <AuthForm
+      mode="sign-in"
+      googleEnabled={googleEnabled}
+      initialError={initialError}
+    />
+  )
 }
 
 export function SignUpForm({ googleEnabled }: { googleEnabled?: boolean }) {
