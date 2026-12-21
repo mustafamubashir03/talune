@@ -43,7 +43,7 @@ const copy = {
     description: "Sign in to pick up where you left off.",
     submit: "Sign in",
     pending: "Signing in…",
-    prompt: "New to Talune?",
+    prompt: "New to Aqorin?",
     action: "Create an account",
     href: "/sign-up",
   },

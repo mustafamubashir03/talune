@@ -1,9 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["cle1"],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
   "schedules": {
-    "embedding-drain": {
-      "schedule": "*/15 * * * *",
-      "path": "/api/embedding/drain",
+    "daily-maintenance": {
+      "schedule": "17 3 * * *",
+      "path": "/api/maintenance/daily",
       "requestMethod": "GET"
     }
   }

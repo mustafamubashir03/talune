@@ -19,6 +19,8 @@
  * retried job never re-embeds completed batches and never creates duplicates.
  */
 
+import { after } from "next/server"
+
 import { prisma } from "@/lib/prisma"
 import {
   deleteSourceVectors,
@@ -116,10 +118,10 @@ export class EmbeddingJobQueue {
      * no timer or process-local worker loop survives between invocations.
      */
     async drain(options: EmbeddingDrainOptions = {}): Promise<EmbeddingDrainResult> {
-        const config = embeddingConfig()
+        // Jobs run sequentially, so the batch size is independent of the
+        // provider concurrency; it is only bounded to keep one invocation small.
         const maxJobs = Math.min(
             Math.max(1, options.maxJobs ?? DEFAULT_DRAIN_MAX_JOBS),
-            Math.max(1, config.maxConcurrency),
             8
         )
         const deadline = Date.now() + Math.max(1_000, options.maxWallMs ?? DEFAULT_DRAIN_MAX_WALL_MS)
@@ -142,6 +144,25 @@ export class EmbeddingJobQueue {
             else if (status === JobStatus.CANCELLED) result.cancelled += 1
         }
         return result
+    }
+
+    /**
+     * Starts a small drain in the same invocation when enqueueing happens
+     * inside a request (Next `after`). Outside a request (scripts/tests) this
+     * is a no-op; the daily reconciliation schedule covers pending work.
+     */
+    private scheduleDrain() {
+        try {
+            after(async () => {
+                try {
+                    await this.drain({ maxJobs: 1, maxWallMs: 60_000 })
+                } catch (error) {
+                    console.error("Embedding drain after enqueue failed", error)
+                }
+            })
+        } catch {
+            // Not in a request scope.
+        }
     }
 
     /** Abort any job running in this process. Persisted state remains authoritative. */
@@ -248,6 +269,9 @@ export class EmbeddingJobQueue {
             where: { id: sourceId },
             data: { status: SourceStatus.QUEUED, errorMessage: null },
         })
+
+        // Kick off bounded work now instead of waiting for the daily schedule.
+        this.scheduleDrain()
 
         return this.toJobInfo(job)
     }

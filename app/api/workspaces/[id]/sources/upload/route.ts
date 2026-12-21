@@ -22,6 +22,16 @@ export async function POST(request: Request, context: Context) {
   const workspace = await getOwnedWorkspace(workspaceId, user.id)
   if (!workspace) return notFoundResponse()
 
+  // Multipart bodies must never carry file bytes in production: use the
+  // direct-to-object-storage routes instead (session -> token -> complete).
+  if (process.env.VERCEL === "1" || process.env.NODE_ENV === "production") {
+    return apiError(
+      410,
+      "bad_request",
+      "File uploads aren’t available through this endpoint in production. Configure Vercel Blob and try again."
+    )
+  }
+
   const upload = await readUploadRequest(request)
   if (!upload.ok) {
     return apiError(upload.status, "bad_request", upload.message)

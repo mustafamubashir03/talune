@@ -1,7 +1,15 @@
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 
-import type { StorageProvider, StorageRef } from "./index"
+import {
+  StorageRangeNotSatisfiableError,
+  type StorageListedObject,
+  type StorageObjectMetadata,
+  type StorageProvider,
+  type StorageRange,
+  type StorageRangeResult,
+  type StorageRef,
+} from "./index"
 
 /**
  * Local filesystem storage. Files live OUTSIDE `public/` and are served only
@@ -47,5 +55,84 @@ export class LocalFileStorageProvider implements StorageProvider {
     } catch {
       return false
     }
+  }
+
+  async head(ref: { key: string }): Promise<StorageObjectMetadata | null> {
+    try {
+      const info = await stat(this.resolveKey(ref.key))
+      return {
+        key: ref.key,
+        size: info.size,
+        contentType: "application/octet-stream",
+        uploadedAt: info.mtime,
+      }
+    } catch {
+      return null
+    }
+  }
+
+  async getRange(
+    ref: { key: string },
+    range: StorageRange
+  ): Promise<StorageRangeResult> {
+    const data = await this.get(ref)
+    if (range.start < 0 || range.start >= data.byteLength) {
+      throw new StorageRangeNotSatisfiableError(data.byteLength)
+    }
+    const end = Math.min(range.end ?? data.byteLength - 1, data.byteLength - 1)
+    if (end < range.start) {
+      throw new StorageRangeNotSatisfiableError(data.byteLength)
+    }
+    return {
+      data: data.subarray(range.start, end + 1),
+      start: range.start,
+      end,
+      totalBytes: data.byteLength,
+    }
+  }
+
+  async list(
+    prefix: string,
+    options: { maxObjects?: number } = {}
+  ): Promise<StorageListedObject[]> {
+    const maxObjects = Math.max(1, options.maxObjects ?? 1000)
+    const base = this.resolveKey(prefix)
+    const results: StorageListedObject[] = []
+
+    const addFile = async (fullPath: string) => {
+      if (results.length >= maxObjects) return
+      const info = await stat(fullPath)
+      results.push({
+        key: path.relative(this.root, fullPath).split(path.sep).join("/"),
+        size: info.size,
+        uploadedAt: info.mtime,
+      })
+    }
+
+    const walk = async (directory: string) => {
+      if (results.length >= maxObjects) return
+      let entries
+      try {
+        entries = await readdir(directory, { withFileTypes: true })
+      } catch {
+        return
+      }
+      for (const entry of entries) {
+        if (results.length >= maxObjects) return
+        const fullPath = path.join(directory, entry.name)
+        if (entry.isDirectory()) await walk(fullPath)
+        else if (entry.isFile()) await addFile(fullPath)
+      }
+    }
+
+    try {
+      const info = await stat(base)
+      if (info.isFile()) await addFile(base)
+      else if (info.isDirectory()) await walk(base)
+    } catch {
+      return []
+    }
+
+    return results
   }
 }

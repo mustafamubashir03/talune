@@ -7,6 +7,11 @@ import {
   type AudioOverviewConfig,
 } from "@/lib/ai/artifacts/audio-overview"
 import { getStorageProvider, safeKey, type StorageRef } from "@/lib/storage"
+import {
+  commitStorageReservation,
+  releaseStorageReservation,
+  reserveStorage,
+} from "@/lib/storage/budget"
 import { concatAudioSegments, probeDurationSeconds, isFfmpegAvailable } from "@/lib/media/ffmpeg"
 
 import { OpenRouterSpeechProvider } from "./openrouter-speech"
@@ -18,6 +23,11 @@ export type AudioOverviewEvent =
   | { type: "script"; script: AudioOverviewArtifact["script"] }
   | { type: "artifact"; artifact: AudioOverviewArtifact }
   | { type: "error"; message: string }
+
+/** Stable, deduplicated object key for one artifact's audio overview. */
+export function audioObjectKey(workspaceId: string, artifactId: string) {
+  return safeKey(["audio-overviews", workspaceId, artifactId, "overview.mp3"])
+}
 
 export type AudioOverviewPhase =
   | "pending"
@@ -130,8 +140,17 @@ export async function* runAudioOverviewPipeline(
   // 7) Storage (never Postgres).
   yield emit({ type: "status", phase: "storing" })
   const storage = await getStorageProvider()
-  const key = safeKey(["audio-overviews", input.workspaceId, input.artifactId, "overview.mp3"])
-  const ref: StorageRef = await storage.put({ key, data: finalAudio, contentType: "audio/mpeg" })
+  const key = audioObjectKey(input.workspaceId, input.artifactId)
+
+  await reserveStorage([{ key, bytes: finalAudio.byteLength }])
+  let ref: StorageRef
+  try {
+    ref = await storage.put({ key, data: finalAudio, contentType: "audio/mpeg" })
+    await commitStorageReservation(key)
+  } catch (error) {
+    await releaseStorageReservation(key).catch(() => false)
+    throw error
+  }
 
   const durationSeconds = (await probeDurationSeconds(finalAudio, "mp3")) ?? undefined
 

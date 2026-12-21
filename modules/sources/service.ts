@@ -243,5 +243,74 @@ export function sourceErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback
 }
 
+/**
+ * Idempotency check for direct uploads. The object key is stored in
+ * `Source.metadata.upload.key`; a retried completion finds the source even
+ * after the temporary object has been deleted.
+ */
+export function findSourceByUploadKey(workspaceId: string, key: string) {
+  return prisma.source.findFirst({
+    where: {
+      workspaceId,
+      metadata: { path: ["upload", "key"], equals: key },
+    },
+    select: sourceSelect,
+  })
+}
+
+/**
+ * Creates (and indexes) a source from an already server-verified object.
+ * Extraction metadata is preserved and merged with the upload reference.
+ */
+export async function ingestVerifiedUpload(
+  workspaceId: string,
+  upload: {
+    fileName: string
+    mimeType: string
+    fileSize: number
+    bytes: Buffer
+    metadata: Record<string, unknown>
+  }
+) {
+  const file = new File([new Uint8Array(upload.bytes)], upload.fileName, {
+    type: upload.mimeType,
+  })
+  const baseMetadata = {
+    workspaceId,
+    title: deriveSourceTitle({
+      kind: SourceKind.FILE,
+      fileName: upload.fileName,
+    }),
+    kind: SourceKind.FILE,
+    originalUrl: null,
+    fileName: upload.fileName,
+    mimeType: upload.mimeType,
+    fileSize: upload.fileSize,
+  }
+
+  try {
+    const extracted = await extractFile(file)
+    const source = await createAndIndexSource({
+      ...baseMetadata,
+      title: extracted.fileName,
+      extractedText: extracted.text,
+      mimeType: extracted.mimeType,
+      fileSize: extracted.fileSize,
+      metadata: {
+        ...(extracted.metadata ?? {}),
+        ...upload.metadata,
+      },
+    })
+    return { source: serializeSource(source), error: null }
+  } catch (cause) {
+    const message = sourceErrorMessage(cause, "Could not read this file.")
+    const source = await createFailedSource({
+      ...baseMetadata,
+      errorMessage: message,
+    })
+    return { source: serializeSource(source), error: message }
+  }
+}
+
 
 

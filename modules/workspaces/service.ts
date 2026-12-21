@@ -2,6 +2,7 @@ import { SourceStatus } from "@/generated/prisma/enums"
 import { deleteWorkspaceVectors } from "@/lib/ai/vector-store"
 import { resourceIdSchema } from "@/lib/api/request"
 import { prisma } from "@/lib/prisma"
+import { deleteStoredRefs } from "@/lib/storage/refs"
 import { sourceListSelect } from "@/lib/sources/process-source"
 import type { OwnedWorkspace } from "@/modules/workspaces/types"
 
@@ -97,8 +98,16 @@ export async function deleteWorkspace(userId: string, id: string) {
   const existing = await findWorkspace(userId, id)
   if (!existing) return null
 
+  const artifacts = await prisma.artifact.findMany({
+    where: { workspaceId: id },
+    select: { content: true },
+  })
+
   await deleteWorkspaceVectors(id)
   await prisma.workspace.delete({ where: { id } })
+  for (const artifact of artifacts) {
+    await deleteStoredRefs(artifact.content)
+  }
   return existing
 }
 

@@ -4,8 +4,8 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { HugeiconsIcon } from "@hugeicons/react"
-import { SparklesIcon } from "@hugeicons/core-free-icons"
 
+import { AqorinMonogram } from "@/components/brand/aqorin-logo"
 import { workspaceNav } from "@/lib/navigation"
 import {
   Sidebar,
@@ -32,15 +32,13 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader className="gap-2 px-3 py-4 group-data-[collapsible=icon]:px-2">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-4" />
-          </div>
+          <AqorinMonogram className="size-8 shrink-0" />
           <div className="grid min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
             <span className="font-heading text-sm font-semibold tracking-tight">
-              Talune
+              Aqorin
             </span>
             <span className="truncate text-[11px] text-muted-foreground">
-              Source workspace
+              Knowledge workspace
             </span>
           </div>
         </div>

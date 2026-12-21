@@ -29,6 +29,52 @@ export function isSupportedFileName(name: string) {
   )
 }
 
+/**
+ * Server-owned MIME mapping. Uploads never trust the browser's `File.type`;
+ * the canonical type is derived from the server-validated file extension.
+ */
+export const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain",
+  md: "text/markdown",
+  markdown: "text/markdown",
+  csv: "text/csv",
+  json: "application/json",
+  xml: "application/xml",
+  yaml: "text/yaml",
+  yml: "text/yaml",
+  html: "text/html",
+  htm: "text/html",
+  log: "text/plain",
+}
+
+export const TEXT_FILE_EXTENSIONS = new Set([
+  "txt",
+  "md",
+  "markdown",
+  "csv",
+  "json",
+  "xml",
+  "yaml",
+  "yml",
+  "html",
+  "htm",
+  "log",
+])
+
+export function canonicalContentTypeForFileName(name: string) {
+  return CONTENT_TYPE_BY_EXTENSION[extensionOf(name)] ?? "application/octet-stream"
+}
+
+/** Types Blob may report for a validated object; custom client MIME is never accepted. */
+export function expectedContentTypesForFileName(name: string) {
+  const canonical = canonicalContentTypeForFileName(name)
+  return TEXT_FILE_EXTENSIONS.has(extensionOf(name))
+    ? [canonical, "text/plain", "application/octet-stream"]
+    : [canonical, "application/octet-stream"]
+}
+
 export function fileTitle(name: string) {
   const base = fileNameOf(name).replace(/\.[^.]+$/, "")
   const title = base.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim()

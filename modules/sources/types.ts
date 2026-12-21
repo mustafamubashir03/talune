@@ -36,6 +36,15 @@ export type SourceDto = {
 
 export type UploadStreamEvent =
   | { type: "received"; totalFiles: number; totalBytes: number }
+  | {
+      type: "uploading"
+      fileName: string
+      index: number
+      total: number
+      loaded: number
+      totalBytes: number
+      percentage: number
+    }
   | { type: "processing"; fileName: string; index: number; total: number }
   | { type: "source"; source: SourceDto }
   | { type: "error"; fileName: string; message: string }

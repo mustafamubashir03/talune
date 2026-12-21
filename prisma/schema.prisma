@@ -278,3 +278,29 @@ model VideoJob {
   @@index([status])
   @@map("video_job")
 }
+
+/// Single-row ledger for the application-level object-storage budget.
+/// totalBytes = sum of active (PENDING + COMMITTED) reservations.
+model StorageAccount {
+  id               String   @id
+  totalBytes       BigInt   @default(0)
+  alertedThreshold Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  @@map("storage_account")
+}
+
+/// One reservation per object key. PENDING covers in-flight uploads;
+/// COMMITTED covers durable objects (audio) until they are deleted.
+model StorageReservation {
+  id        String    @id @default(cuid())
+  key       String    @unique
+  bytes     BigInt
+  status    String    @default("PENDING")
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([status, expiresAt])
+  @@map("storage_reservation")
+}

@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { SignUpForm } from "@/modules/auth/components/auth-form"
 
 export const metadata: Metadata = {
-  title: "Sign up — Talune",
+  title: "Sign up",
 }
 
 export default function SignUpPage() {

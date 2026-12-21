@@ -471,6 +471,34 @@ describe("EmbeddingJobQueue worker", () => {
     expect(mocks.embedBatch).toHaveBeenCalledTimes(3)
   })
 
+  it("allows the daily reconciliation to process several jobs sequentially", async () => {
+    const queue = new EmbeddingJobQueue()
+    const internal = queue as unknown as {
+      claimNextJob(): Promise<JobRow | null>
+      runJob(job: JobRow): Promise<string>
+    }
+    const claim = vi
+      .spyOn(internal, "claimNextJob")
+      .mockResolvedValueOnce(makeJob({ status: "PENDING", startedAt: null }))
+      .mockResolvedValueOnce(
+        makeJob({ id: "job-2", sourceId: "src-2", status: "PENDING", startedAt: null })
+      )
+      .mockResolvedValue(null)
+    const run = vi.spyOn(internal, "runJob").mockResolvedValue("COMPLETED")
+
+    const result = await queue.drain({ maxJobs: 2 })
+
+    expect(claim).toHaveBeenCalledTimes(2)
+    expect(run).toHaveBeenCalledTimes(2)
+    expect(result).toEqual({
+      claimed: 2,
+      completed: 2,
+      failed: 0,
+      rateLimited: 0,
+      cancelled: 0,
+    })
+  })
+
   it("reclaims stale RUNNING leases before scanning for work", async () => {
     mocks.embeddingJob.findMany.mockResolvedValue([])
     const queue = new EmbeddingJobQueue()

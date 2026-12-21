@@ -6,6 +6,8 @@ export type ApiErrorCode =
   | "unauthorized"
   | "not_found"
   | "conflict"
+  | "storage_not_configured"
+  | "storage_budget_exceeded"
   | "internal_error"
 
 type ApiErrorBody = {

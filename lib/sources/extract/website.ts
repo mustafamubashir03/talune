@@ -246,7 +246,7 @@ async function fetchDirectWebsite(
       signal: AbortSignal.timeout(15_000),
       headers: {
         Accept: "text/html,application/xhtml+xml,text/plain,application/pdf;q=0.9",
-        "User-Agent": "Talune/1.0 (+source ingestion)",
+        "User-Agent": "Aqorin/1.0 (+source ingestion)",
       },
     })
 

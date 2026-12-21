@@ -3,18 +3,26 @@
 import type { ReactNode } from "react"
 
 import { HugeiconsIcon } from "@hugeicons/react"
-import { SparklesIcon } from "@hugeicons/core-free-icons"
+import {
+  BookOpen01Icon,
+  Link01Icon,
+  Note01Icon,
+} from "@hugeicons/core-free-icons"
 
 import { AmbientField } from "@/components/ambient-field"
+import {
+  AqorinMonogram,
+  AqorinWordmark,
+} from "@/components/brand/aqorin-logo"
 import { AuthThemeToggle } from "@/modules/auth/components/auth-theme-toggle"
 
 function SourceMotif() {
   return (
     <div className="mt-10 max-w-sm space-y-3" aria-hidden="true">
       {[
-        { label: "Field notes", width: "w-2/3", tint: "bg-primary/10 text-chart-4" },
-        { label: "Reading list", width: "w-1/2", tint: "bg-chart-2/10 text-chart-4" },
-        { label: "Ideas to keep", width: "w-3/5", tint: "bg-chart-4/10 text-chart-4" },
+        { label: "Field notes", width: "w-2/3", tint: "bg-primary/10 text-chart-4", icon: Note01Icon },
+        { label: "Reading list", width: "w-1/2", tint: "bg-chart-2/10 text-chart-4", icon: BookOpen01Icon },
+        { label: "Ideas to keep", width: "w-3/5", tint: "bg-chart-4/10 text-chart-4", icon: Link01Icon },
       ].map((item, index) => (
         <div
           key={item.label}
@@ -26,7 +34,7 @@ function SourceMotif() {
             <span
               className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${item.tint}`}
             >
-              <HugeiconsIcon icon={SparklesIcon} strokeWidth={1.8} className="size-3.5" />
+              <HugeiconsIcon icon={item.icon} strokeWidth={1.8} className="size-3.5" />
             </span>
             <div className="min-w-0 flex-1 space-y-1.5">
               <span className={`block h-2 rounded-full bg-foreground/20 ${item.width}`} />
@@ -46,15 +54,11 @@ export default function AuthShell({ children }: { children: ReactNode }) {
 
       <header className="relative z-10 flex h-16 shrink-0 items-center justify-between px-5 sm:px-8">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
-            <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-4" />
-          </div>
+          <AqorinMonogram className="size-8" />
           <div className="grid">
-            <span className="font-heading text-sm font-semibold tracking-tight">
-              Talune
-            </span>
+            <AqorinWordmark className="h-8 w-auto" />
             <span className="text-[11px] text-muted-foreground">
-              Source workspace
+              Knowledge workspace
             </span>
           </div>
         </div>
@@ -71,7 +75,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
               Every source deserves a place to land.
             </h1>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Gather links and notes into workspaces you can return to. Talune
+              Gather links and notes into workspaces you can return to. Aqorin
               keeps everything together, so you can focus on the thinking.
             </p>
             <SourceMotif />

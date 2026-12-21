@@ -10,6 +10,7 @@ import {
 } from "@/lib/ai/artifacts/schemas"
 import { ARTIFACT_TYPE_LABELS, type ArtifactItem } from "@/lib/artifact-types"
 import { prisma } from "@/lib/prisma"
+import { deleteStoredRefs } from "@/lib/storage/refs"
 
 const artifactSelect = {
   id: true,
@@ -198,10 +199,20 @@ export async function appendArtifactContent(input: {
     .then(serializeArtifact)
 }
 
-export function deleteArtifact(workspaceId: string, artifactId: string) {
-  return prisma.artifact.deleteMany({
+export async function deleteArtifact(workspaceId: string, artifactId: string) {
+  const existing = await prisma.artifact.findFirst({
+    where: { id: artifactId, workspaceId },
+    select: { id: true, content: true },
+  })
+  if (!existing) return { count: 0 }
+
+  const result = await prisma.artifact.deleteMany({
     where: { id: artifactId, workspaceId },
   })
+  if (result.count > 0) {
+    await deleteStoredRefs(existing.content)
+  }
+  return result
 }
 
 

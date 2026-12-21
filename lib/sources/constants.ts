@@ -18,6 +18,12 @@ export const MAX_UPLOAD_FILE_BYTES = 20 * 1024 * 1024
 export const MAX_UPLOAD_TOTAL_BYTES = 60 * 1024 * 1024
 export const MAX_UPLOAD_FILES = 30
 
+/** Direct-upload objects are temporary until completion is verified. */
+export const UPLOAD_SESSION_TTL_MS = 15 * 60_000
+export const UPLOAD_OBJECT_TTL_MS = 6 * 60 * 60_000
+/** Budget held for an unfinished batch; expired holds are swept. */
+export const UPLOAD_RESERVATION_TTL_MS = 60 * 60_000
+
 /** Raw HTTP response body guard for server-side website fetching. */
 export const MAX_WEBSITE_BYTES = 12 * 1024 * 1024
 

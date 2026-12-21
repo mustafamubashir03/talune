@@ -1,6 +1,6 @@
 # Deployment readiness
 
-Last verified: 2026-12-21. No production migrations were run.
+Last verified: 2026-12-21. The additive storage-budget migration was applied to the identified Neon production database after a logical backup. No production objects were migrated between storage providers.
 
 ## Verified facts
 
@@ -20,7 +20,9 @@ Last verified: 2026-12-21. No production migrations were run.
   - atomic conditional claim on `PENDING` or due `RATE_LIMITED` jobs;
   - `startedAt` doubles as a 15-minute lease, so stale `RUNNING` jobs are reclaimed;
   - cancellation is read from persisted job status, so it works across instances;
-  - each invocation claims at most one job by default and exits before a 240-second internal ceiling;
+  - each invocation claims a bounded number of jobs (default 1, daily reconciliation up to 8) and stops claiming before its wall-clock ceiling;
+  - enqueueing inside a request schedules a one-job drain with Next `after()`, so work starts without a frequent scheduler;
+  - one daily Vercel Schedule runs the reconciliation/cleanup route;
   - Vercel route `maxDuration` is 300 seconds.
 - Pinecone vector IDs are still derived from the original chunk index, so resumed jobs do not duplicate vectors.
 
@@ -44,11 +46,39 @@ Verified from the local environment without printing credentials:
 - `next.config.ts` keeps both packages external to the server bundle.
 - Runtime behavior on Vercel's Linux image still needs a live PDF/OCR smoke test.
 
+### Direct uploads and durable media storage
+
+- Backblaze B2, through its S3-compatible API, is the production object-storage provider. The app uses `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`; Vercel Blob was removed from the code and dependencies. The bucket is private.
+- Browser uploads never pass file bytes through a Next.js API route: the server authorizes a signed session, returns short-lived presigned PUT URLs for exact object keys and content types, the browser uploads directly to B2, and a completion route verifies each object before creating a source.
+- Upload sessions are HMAC-signed and bound to the authenticated user, workspace, batch, file index, exact pathname, declared size and canonical MIME type. A pathname from another batch or account is rejected.
+- The server ignores browser-supplied size, MIME type and ownership. `HeadObject` size/content type and the actual downloaded byte count are re-checked at completion, and the object may not exceed the size declared in the signed session.
+- `Source.metadata.upload.key` makes completion idempotent; temporary objects are deleted after ingestion. Abandoned objects are removed by the daily maintenance job, and optional bucket lifecycle rules can add defense in depth.
+- Audio overviews use a stable key (`audio-overviews/<workspaceId>/<artifactId>/overview.mp3`). Artifact JSON stores only the object reference; the authorized media route reads B2 with S3 `GetObject` Range requests for playback seeking.
+- A Postgres-backed budget ledger reserves bytes atomically before uploads/audio writes. The default budget is 7 GB (`STORAGE_BUDGET_BYTES`), with 70%, 85% and 95% threshold alerts. Exhaustion returns an error; it never enables paid storage or another provider.
+- Local development keeps the filesystem adapter (`.talune-storage` by default). On Vercel or in production the local adapter is never selected, even with `STORAGE_PROVIDER=local`; missing B2 configuration fails closed.
+
+### Vercel project and resource configuration
+
+- Talune has its own Vercel project: **`talune`** (`prj_NJMpCZHNBH8A7X3rBfSeHMbKMslR`) in team `mustafa-mubashirs-projects`. It is separate from `coralframe`; the CoralFrame project was not modified.
+- GitHub repository `mustafamubashir03/talune` is connected, with production branch `main`. `vercel.json` enables automatic deployments only for `main` (`git.deploymentEnabled`), which avoids preview builds for other branches.
+- Framework preset is Next.js (corrected from the CLI-created default).
+- The Vercel project was **not renamed**: it remains `talune` to preserve its ID, history and configuration, while the application brand is **Aqorin**.
+- Temporary production hostname: `https://talune-ochre.vercel.app`. `talune.vercel.app` is owned by another account, and no canonical Aqorin domain has been purchased.
+- `BETTER_AUTH_URL` is set to the temporary hostname for this deployment. It must change when a canonical domain is approved.
+- The Aqorin identity is integrated across the sidebar, auth screens, metadata, favicon and social image. The exact-name conflict with `@aqorin/cli` is recorded in `docs/brand/naming-review.md`.
+- Functions run in one region, **`cle1` (us-east-2)**, matching the Neon database region.
+- One daily schedule (`17 3 * * *`) targets `/api/maintenance/daily`. The former 15-minute embedding schedule and hourly cleanup schedule were removed.
+- No analytics, Speed Insights, Marketplace databases, queues, workflows, or other Vercel services were added.
+- Node.js version is the project default (`26.x`); the team plan is verified as **Hobby**, and no paid add-ons or Pro trial were enabled.
+
 ### Database
 
-- The `DATABASE_URL` in the local `.env` parses to a Neon pooled host (`*.neon.tech`) with `sslmode` and `channel_binding` set.
-- Read-only `prisma migrate status` against that local `.env` database reports: **11 migrations found; database schema is up to date**.
-- This does not prove that the local `.env` database is the intended production target. Confirm before any migration operation.
+- The `DATABASE_URL` in the local `.env` parses to a Neon pooled host (`*.neon.tech`) with `sslmode` and `channel_binding` set, in region `us-east-2`.
+- The same connection string is configured in the Talune Vercel project (value never printed).
+- The production target was re-read from Vercel and matched the audited local value exactly: Neon `neondb`, region `us-east-2`.
+- A logical backup of all 13 tables / 40 rows was written outside the repository before migration.
+- `prisma migrate deploy` applied `20261221160000_storage_budget`. `_prisma_migrations` now records 12 migrations, and both ledger tables, indexes and constraints were verified.
+- The credential previously exposed in Git history was the live production password. It was rotated, verified locally and in Vercel, and the old credential now fails authentication.
 
 ### Environment variables referenced in source
 
@@ -65,7 +95,28 @@ Required or important:
 - `EMBEDDING_MODEL_END_POINT`
 - `FIRECRAWL_API_KEY`
 - `YOUTUBE_API_KEY` (optional YouTube metadata path)
-- `CRON_SECRET` (new scheduled drain)
+- `CRON_SECRET` (daily maintenance and storage usage endpoints)
+- `B2_ENDPOINT` (S3 endpoint, e.g. `https://s3.<region>.backblazeb2.com`)
+- `B2_REGION`
+- `B2_BUCKET`
+- `B2_ACCESS_KEY_ID`
+- `B2_SECRET_ACCESS_KEY`
+
+Configured in the Talune Vercel project's Production environment (encrypted, values never printed):
+
+- `DATABASE_URL`, `BETTER_AUTH_SECRET`, `OPENROUTER_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`, `VOYAGE_API_KEY`, `EMBEDDING_MODEL_API_KEY`, `EMBEDDING_MODEL_END_POINT`, `FIRECRAWL_API_KEY`, `CRON_SECRET` (generated).
+- `B2_ENDPOINT`, `B2_REGION`, `B2_BUCKET`, `B2_ACCESS_KEY_ID`, `B2_SECRET_ACCESS_KEY` (verified byte-for-byte after upload).
+
+Still missing for a production deployment:
+
+- `BETTER_AUTH_URL` (set once the Talune production domain is established)
+- optional `YOUTUBE_API_KEY`
+
+Optional storage names:
+
+- `STORAGE_BUDGET_BYTES` (default `7000000000`, i.e. 7 GB)
+- `UPLOAD_SESSION_SECRET` (falls back to `BETTER_AUTH_SECRET`)
+- `STORAGE_PROVIDER` (`local` or `b2`; local is never selected in production)
 
 Optional tuning names found in source:
 
@@ -95,31 +146,71 @@ When `EMBEDDING_MODEL_END_POINT` and `EMBEDDING_MODEL_API_KEY` are set, they tak
 ## Changes made
 
 - `package.json`: build script now runs `prisma generate && next build`.
-- `lib/embedding/job-queue.ts`: replaced unbounded in-process worker with bounded atomic-claim drain; persisted cancellation; stale lease reclaim; exported `drainEmbeddingJobs`.
-- `app/api/embedding/drain/route.ts`: new protected scheduled route with `maxDuration = 300`.
-- `vercel.json`: Hobby-compatible `*/15 * * * *` Vercel Schedule targeting `/api/embedding/drain`.
+- `lib/embedding/job-queue.ts`: replaced unbounded in-process worker with bounded atomic-claim drain; persisted cancellation; stale lease reclaim; exported `drainEmbeddingJobs`. Enqueue now schedules a one-job drain via Next `after()` when in a request scope.
+- `app/api/maintenance/daily/route.ts`: single daily reconciliation endpoint that drains pending/stale embedding jobs and cleans abandoned storage objects.
+- `vercel.json`: one daily Vercel Schedule (`17 3 * * *`), single function region `cle1`, and automatic Git deployments restricted to `main`.
 - Long-running API routes: explicit `maxDuration = 300`.
 - `lib/embedding/job-queue.test.ts`: added coverage for bounded draining, atomic claim, stale lease reclaim, and lost-claim skipping.
 - `eval/build-chunks.test.ts`: removed a hardcoded Neon connection string from the working tree. It remains in git history and should be rotated.
+- Upload pipeline: `lib/sources/upload.ts`, `upload-session.ts`, `complete-upload.ts`, `upload-access.ts`, the session/complete/discard routes under `app/api/workspaces/[id]/sources/upload/`, and the client in `modules/sources/api.ts` / `source-form-dialog.tsx`. The Vercel Blob token route was removed.
+- The production multipart route returns `410`; it remains available only for local development.
+- Storage: `lib/storage/index.ts`, `b2.ts`, `b2-config.ts`, `refs.ts`, `cleanup.ts`, `budget.ts`, `budget-prisma.ts`. `@vercel/blob` and its adapter were removed.
+- Budget schema: `StorageAccount` and `StorageReservation` in `prisma/schema.prisma`, with `prisma/migrations/20261221160000_storage_budget/migration.sql` authored but **not applied**.
+- The artifact media route now reads stable refs from artifact content and streams B2 byte ranges.
+- Artifact/workspace deletion and audio overview cancellation delete stored objects and release their reservations.
 
 ## Verification performed
 
 - `npx tsc --noEmit` — passed.
 - `pnpm lint` — passed.
 - `npx prisma validate` — passed.
-- `npx vitest run --exclude='eval/**'` — 24 files, 130 tests passed.
-- `pnpm build` — passed, including Prisma generation and the new drain route.
-- Full suite including `eval/**`: 130 passed, 2 failed. Both failures are pre-existing golden-eval data/temp-file dependencies (`eval/build-chunks.test.ts` expects a specific source row; `eval/run-eval.test.ts` expects `sources.json` written by the former). They are unrelated to the deployment changes.
+- `npx vitest run --exclude='eval/**'` — 36 files, 204 tests passed.
+- `pnpm build` — passed, including Prisma generation and the new upload, media, maintenance and cleanup routes.
+- Real B2 integration against the private bucket: **5/5 passed** (temporary test removed; see above). This is live verification, unlike the mocked unit tests.
+- No live budget-ledger test was possible without applying the migration.
+- The `eval/**` suite was not re-run in this pass. Its two pre-existing failures are golden-eval data/temp-file dependencies (`eval/build-chunks.test.ts` expects a specific source row; `eval/run-eval.test.ts` expects `sources.json` written by the former) and are unrelated to these changes.
+
+## Object storage: Backblaze B2
+
+Provider decision is recorded: Backblaze B2, chosen for no-card signup and the first 10 GB of storage free. The implementation uses the S3-compatible API and a private bucket.
+
+### Application budget
+
+- Default budget: **7 GB** (`STORAGE_BUDGET_BYTES=7000000000`), leaving roughly 3 GB below the free allowance for bucket overhead and growth.
+- Ledger: `storage_account` holds the active total; `storage_reservation` holds one row per object key. Reservations are `PENDING` for in-flight uploads (one-hour expiry) and `COMMITTED` for durable audio until deletion.
+- Reservations use an atomic conditional increment, so concurrent Function instances cannot oversubscribe the budget.
+- Exhaustion returns `507 storage_budget_exceeded`. There is no automatic paid upgrade and no fallback provider.
+- Alerts at **70%, 85% and 95%** are recorded once per threshold and logged; usage is reported by `GET /api/storage/usage` (protected by `CRON_SECRET`) and in the daily maintenance response.
+- Expected usage: uploaded source objects are transient; audio is the durable consumer at roughly 1 MB/minute. The 7 GB budget is therefore thousands of audio minutes plus concurrent upload batches.
+
+### Verified B2 account state
+
+- Private bucket **`talune-storage`** exists in region **`us-east-005`**; the S3 endpoint is derived from B2’s own authorization response.
+- The application key is valid for both the native API and the S3-compatible API, with the configured bucket reachable.
+- Live storage integration was executed with a temporary, uncommitted test: presigned private `PUT`, `HeadObject` size/content type, full `GET`, byte-Range `GET`, prefix listing, unauthenticated `GET` denied, and `DELETE`. **All 5 checks passed**, and the temporary object was deleted.
+
+### CORS and remaining account state
+
+- Bucket CORS is configured for `http://localhost:3000` and `https://talune-ochre.vercel.app` only: `PUT`, `GET`, `HEAD`; allowed headers `Content-Type`, `Range`; exposed `ETag`, `Content-Length`, `Content-Range`, `Accept-Ranges`, `Content-Type`; max age 3600. Readback matched, and real `OPTIONS` preflight returned 200 with the correct allow-origin for both origins.
+- Optional: add a lifecycle rule deleting `uploads/` after one day as extra protection; the app already deletes consumed objects and cleans abandoned ones daily.
+- The budget ledger tables exist in production after the verified migration. Mocked tests cover the logic; a full app-level upload/usage test is still pending.
+
+The budget ledger is covered by mocked tests and an in-memory store, and its tables are verified in production.
 
 ## Known deployment limitations to confirm
 
-- Vercel Functions accept 4.5 MB request bodies by default. The app declares 20 MB per file and 60 MB per batch, so large uploads will return 413 unless a direct-upload/storage design or a Pro 20 MiB opt-in is chosen.
-- Audio overviews are written to local filesystem storage, which is not durable on Vercel. Playback can fail after cold starts or redeploys unless media storage is moved to a durable provider.
+- Upload body limit: resolved for production by direct-to-B2 uploads; the multipart route is local-only. The 20 MB/file, 60 MB/batch and 30-file limits are unchanged.
+- Audio durability: implemented through the B2 storage adapter; the local filesystem adapter is development-only.
+- B2 storage operations and CORS preflight are live-verified. A full browser upload has not yet been exercised through the deployed app.
+- The `storage_budget` migration is applied and verified in production; a full budget reservation/release test through the app is still pending.
 - OCR runtime compatibility is verified only at build/import level locally; live Vercel smoke test is still required.
+- The canonical Aqorin domain is unresolved; `talune-ochre.vercel.app` is temporary.
 
 ## Manual actions still required
 
-1. Run `vercel login` interactively.
-2. Confirm that the Neon pooled database in `.env` is the intended production database. No migration has been run against it in this work.
-3. Approve rotation of the credential previously hardcoded in `eval/build-chunks.test.ts`.
-4. Decide whether to address the upload-size and audio-storage limitations before or after the first production smoke test.
+1. Approve a canonical Aqorin domain (and resolve the existing `@aqorin/cli` name conflict before public launch). `aqorin.app`, `.io`, `.dev` and `.co` were unregistered at review time; `aqorin.com` is registered. No domain has been purchased.
+2. Run the full app-level upload, completion, idempotency, usage, cleanup, and audio playback smoke tests after deployment. B2 storage-level integration and CORS preflight have already passed.
+3. Confirm OCR behavior on the deployed Linux runtime.
+4. Update `BETTER_AUTH_URL` and B2 CORS when a canonical domain replaces the temporary hostname.
+
+Vercel CLI access is available (authenticated as `mustafamubashir03`, team `mustafa-mubashirs-projects`). The Vercel MCP tools `search_vercel_documentation` and `list_teams` were not exposed in this session, so access was verified through the CLI instead. No deployment has been made.

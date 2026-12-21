@@ -14,7 +14,7 @@ import {
   Upload01Icon,
 } from "@hugeicons/core-free-icons"
 
-import { errorMessage } from "@/lib/api/client"
+import { ApiError, errorMessage } from "@/lib/api/client"
 import { FILE_INPUT_ACCEPT, MAX_PASTED_TEXT_LENGTH } from "@/lib/sources/constants"
 import {
   isYouTubeUrl,
@@ -61,7 +61,11 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
 import { sourceApi } from "@/modules/sources/api"
-import type { SourceDto, SourceKind } from "@/modules/sources/types"
+import type {
+  SourceDto,
+  SourceKind,
+  UploadStreamEvent,
+} from "@/modules/sources/types"
 import type { WorkspaceDto } from "@/modules/workspaces/types"
 
 const sourceTypes = [
@@ -131,6 +135,8 @@ export function SourceFormDialog({
     current: number
     total: number
     fileName: string | null
+    /** Fraction of the in-flight file already transferred. */
+    fraction?: number
   } | null>(null)
   const [failures, setFailures] = React.useState<UploadFailure[]>([])
   const [uploadSummary, setUploadSummary] = React.useState<{
@@ -297,47 +303,70 @@ export function SourceFormDialog({
         setUploading(true)
         const currentFailures: UploadFailure[] = []
 
-        await sourceApi.upload(
-          resolvedWorkspaceId,
-          files,
-          (uploadEvent) => {
-            if (uploadEvent.type === "received") {
-              setProgress({
-                current: 0,
-                total: uploadEvent.totalFiles,
-                fileName: null,
-              })
-            } else if (uploadEvent.type === "processing") {
-              setProgress({
-                current: uploadEvent.index - 1,
-                total: uploadEvent.total,
-                fileName: uploadEvent.fileName,
-              })
-            } else if (uploadEvent.type === "source") {
-              // Each file appears in the source list as soon as it is parsed,
-              // without waiting for the rest of the batch or a refetch.
-              patchSources((current) => [
-                uploadEvent.source,
-                ...current.filter((item) => item.id !== uploadEvent.source.id),
-              ])
-              setProgress((current) => ({
-                current: (current?.current ?? 0) + 1,
-                total: current?.total ?? files.length,
-                fileName: uploadEvent.source.fileName,
-              }))
-            } else if (uploadEvent.type === "error") {
-              currentFailures.push({
-                name: uploadEvent.fileName,
-                message: uploadEvent.message,
-              })
-            } else if (uploadEvent.type === "complete") {
-              setUploadSummary({
-                succeeded: uploadEvent.succeeded,
-                failed: uploadEvent.failed,
-              })
-            }
+        const handleUploadEvent = (uploadEvent: UploadStreamEvent) => {
+          if (uploadEvent.type === "received") {
+            setProgress({
+              current: 0,
+              total: uploadEvent.totalFiles,
+              fileName: null,
+            })
+          } else if (uploadEvent.type === "uploading") {
+            setProgress({
+              current: uploadEvent.index - 1,
+              total: uploadEvent.total,
+              fileName: uploadEvent.fileName,
+              fraction: uploadEvent.percentage / 100,
+            })
+          } else if (uploadEvent.type === "processing") {
+            setProgress({
+              current: uploadEvent.index - 1,
+              total: uploadEvent.total,
+              fileName: uploadEvent.fileName,
+            })
+          } else if (uploadEvent.type === "source") {
+            // Each file appears in the source list as soon as it is parsed,
+            // without waiting for the rest of the batch or a refetch.
+            patchSources((current) => [
+              uploadEvent.source,
+              ...current.filter((item) => item.id !== uploadEvent.source.id),
+            ])
+            setProgress((current) => ({
+              current: (current?.current ?? 0) + 1,
+              total: current?.total ?? files.length,
+              fileName: uploadEvent.source.fileName,
+            }))
+          } else if (uploadEvent.type === "error") {
+            currentFailures.push({
+              name: uploadEvent.fileName,
+              message: uploadEvent.message,
+            })
+          } else if (uploadEvent.type === "complete") {
+            setUploadSummary({
+              succeeded: uploadEvent.succeeded,
+              failed: uploadEvent.failed,
+            })
           }
-        )
+        }
+
+        try {
+          // Production: bytes go straight from the browser to object storage.
+          await sourceApi.uploadDirect(
+            resolvedWorkspaceId,
+            files,
+            handleUploadEvent
+          )
+        } catch (cause) {
+          // Local development without a Blob token keeps the multipart path.
+          if (cause instanceof ApiError && cause.code === "storage_not_configured") {
+            await sourceApi.upload(
+              resolvedWorkspaceId,
+              files,
+              handleUploadEvent
+            )
+          } else {
+            throw cause
+          }
+        }
 
         setFailures(currentFailures)
         onSuccess()
@@ -409,7 +438,9 @@ export function SourceFormDialog({
   }
 
   const progressValue = progress && progress.total > 0
-    ? Math.round((progress.current / progress.total) * 100)
+    ? Math.round(
+        ((progress.current + (progress.fraction ?? 0)) / progress.total) * 100
+      )
     : 0
 
   return (
@@ -429,7 +460,7 @@ export function SourceFormDialog({
               </DialogTitle>
               <DialogDescription>
                 {source
-                  ? "Update the details Talune uses to recognize this source."
+                  ? "Update the details Aqorin uses to recognize this source."
                   : "Bring in files, a link, or text. It stays with this workspace."}
               </DialogDescription>
             </div>
@@ -697,7 +728,7 @@ export function SourceFormDialog({
                   {files.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-foreground/15 px-3 py-6 text-center text-xs leading-relaxed text-muted-foreground">
                       PDF, DOCX, and text files are supported. Each file becomes
-                      its own source, up to 10 MB per file.
+                      its own source: up to 20 MB per file, 60 MB per batch.
                     </p>
                   ) : (
                     <ul className="grid max-h-44 gap-1 overflow-y-auto rounded-xl border border-border/60 bg-background/50 p-1.5">
@@ -832,7 +863,7 @@ export function SourceFormDialog({
                     )}
                     placeholder={
                       source && source.kind === "TEXT"
-                        ? "The text Talune can use from this source."
+                        ? "The text Aqorin can use from this source."
                         : "Text read from this source appears here."
                     }
                   />

@@ -5,7 +5,12 @@ import { ndjsonResponse } from "@/lib/api/stream"
 import type { ArtifactStreamEvent } from "@/lib/artifact-types"
 import { ArtifactStatus } from "@/generated/prisma/enums"
 import { prisma } from "@/lib/prisma"
-import { runAudioOverviewPipeline, type AudioOverviewEvent } from "@/lib/audio/pipeline"
+import {
+  audioObjectKey,
+  runAudioOverviewPipeline,
+  type AudioOverviewEvent,
+} from "@/lib/audio/pipeline"
+import { deleteStoredObject } from "@/lib/storage/refs"
 import {
   getSessionUser,
   notFoundResponse,
@@ -63,6 +68,14 @@ export async function POST(request: Request, context: Context) {
 
       const mediaUrlFor = (key: string) =>
         `/api/workspaces/${encodeURIComponent(workspaceId)}/artifacts/${encodeURIComponent(artifactId)}/media?key=${encodeURIComponent(key)}`
+      const audioKey = audioObjectKey(workspaceId, artifactId)
+      const cleanupAudioObject = async () => {
+        try {
+          await deleteStoredObject(audioKey)
+        } catch {
+          // Best effort: the scheduled cleanup also removes orphaned audio.
+        }
+      }
 
       if (sourceIds.length === 0) {
         await prisma.artifact.update({
@@ -85,6 +98,7 @@ export async function POST(request: Request, context: Context) {
         while (true) {
           if (isAborted() || request.signal.aborted) {
             await prisma.artifact.update({ where: { id: artifactId }, data: { status: ArtifactStatus.CANCELLED } })
+            await cleanupAudioObject()
             return
           }
           const next = await stream.next()
@@ -121,6 +135,7 @@ export async function POST(request: Request, context: Context) {
           where: { id: artifactId },
           data: { status: cancelled ? ArtifactStatus.CANCELLED : ArtifactStatus.FAILED, errorMessage: cancelled ? null : message },
         })
+        await cleanupAudioObject()
 
         if (cancelled) {
           sendEvent({ type: "artifact", artifact: serializeArtifact(await prisma.artifact.findUniqueOrThrow({ where: { id: artifactId } })) } as never)
