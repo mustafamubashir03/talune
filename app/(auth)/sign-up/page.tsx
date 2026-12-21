@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { googleAuthEnabled } from "@/lib/auth-providers"
 import { SignUpForm } from "@/modules/auth/components/auth-form"
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function SignUpPage() {
-  return <SignUpForm />
+  return <SignUpForm googleEnabled={googleAuthEnabled()} />
 }

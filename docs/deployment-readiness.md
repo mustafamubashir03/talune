@@ -104,7 +104,7 @@ Required or important:
 
 Configured in the TaviBook Vercel project's Production environment (encrypted, values never printed):
 
-- `DATABASE_URL`, `BETTER_AUTH_SECRET`, `OPENROUTER_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`, `VOYAGE_API_KEY`, `EMBEDDING_MODEL_API_KEY`, `EMBEDDING_MODEL_END_POINT`, `FIRECRAWL_API_KEY`, `CRON_SECRET` (generated).
+- `DATABASE_URL`, `BETTER_AUTH_SECRET`, `OPENROUTER_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`, `VOYAGE_API_KEY`, `EMBEDDING_MODEL_API_KEY`, `EMBEDDING_MODEL_END_POINT`, `FIRECRAWL_API_KEY`, `CRON_SECRET` (generated), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 - `B2_ENDPOINT`, `B2_REGION`, `B2_BUCKET`, `B2_ACCESS_KEY_ID`, `B2_SECRET_ACCESS_KEY` (verified byte-for-byte after upload).
 
 Still missing for a production deployment:
@@ -208,9 +208,9 @@ The budget ledger is covered by mocked tests and an in-memory store, and its tab
 
 ## Manual actions still required
 
-1. Approve a canonical TaviBook domain. `tavibook.com`, `.app`, `.io`, `.dev` and `.co` were unregistered at review time. No domain has been purchased.
-2. Run the full app-level upload, completion, idempotency, usage, cleanup, and audio playback smoke tests after deployment. B2 storage-level integration and CORS preflight have already passed.
+1. In Google Cloud Console, add the authorized redirect URIs `http://localhost:3000/api/auth/callback/google` and `https://tavibook.vercel.app/api/auth/callback/google` for the existing OAuth client. Both currently return `redirect_uri_mismatch`, so Google consent cannot complete until this is done.
+2. Approve a canonical TaviBook domain. `tavibook.com`, `.app`, `.io`, `.dev` and `.co` were unregistered at review time. No domain has been purchased.
 3. Confirm OCR behavior on the deployed Linux runtime.
 4. Update `BETTER_AUTH_URL` and B2 CORS when a canonical domain replaces the temporary hostname.
 
-Vercel CLI access is available (authenticated as `mustafamubashir03`, team `mustafa-mubashirs-projects`). The Vercel MCP tools `search_vercel_documentation` and `list_teams` were not exposed in this session, so access was verified through the CLI instead. No deployment has been made.
+Vercel CLI access is available (authenticated as `mustafamubashir03`, team `mustafa-mubashirs-projects`). The Vercel MCP tools `search_vercel_documentation` and `list_teams` were not exposed in this session, so access was verified through the CLI instead. Production is deployed at `https://tavibook.vercel.app`.

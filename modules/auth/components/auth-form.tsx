@@ -11,6 +11,7 @@ import {
   EyeOffIcon,
 } from "@hugeicons/core-free-icons"
 
+import { authClient } from "@/lib/auth-client"
 import { signIn, signUp } from "@/modules/auth/actions"
 import type { AuthActionState } from "@/modules/auth/types"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -56,6 +57,14 @@ const copy = {
     action: "Sign in",
     href: "/sign-in",
   },
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
+      <path d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.42-1.67 4.16-5.27 4.16-3.17 0-5.76-2.62-5.76-5.86s2.59-5.86 5.76-5.86c1.8 0 3.01.77 3.7 1.43l2.52-2.43C16.97 3.97 14.77 3 12.17 3 6.99 3 2.8 7.19 2.8 12.38s4.19 9.38 9.37 9.38c5.41 0 9-3.8 9-9.16 0-.62-.07-1.09-.15-1.5Z" />
+    </svg>
+  )
 }
 
 function PasswordField({
@@ -106,10 +115,41 @@ function PasswordField({
   )
 }
 
-function AuthForm({ mode }: { mode: Mode }) {
+function AuthForm({
+  mode,
+  googleEnabled = false,
+}: {
+  mode: Mode
+  googleEnabled?: boolean
+}) {
   const action = mode === "sign-in" ? signIn : signUp
   const [state, formAction, pending] = useActionState(action, initialState)
+  const [googlePending, setGooglePending] = React.useState(false)
+  const [googleError, setGoogleError] = React.useState<string | null>(null)
   const text = copy[mode]
+  const errorText = state.error ?? googleError
+
+  async function handleGoogle() {
+    setGoogleError(null)
+    setGooglePending(true)
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      })
+      if (result?.error) {
+        setGoogleError(
+          result.error.message ?? "Google sign-in could not be started."
+        )
+        setGooglePending(false)
+      } else if (result?.data?.url) {
+        window.location.assign(result.data.url)
+      }
+    } catch {
+      setGoogleError("Google sign-in could not be started. Please try again.")
+      setGooglePending(false)
+    }
+  }
 
   return (
     <Card className="w-full">
@@ -120,15 +160,37 @@ function AuthForm({ mode }: { mode: Mode }) {
         <CardDescription>{text.description}</CardDescription>
       </CardHeader>
 
-      <CardContent>
-        <form action={formAction} className="space-y-5">
-          {state.error ? (
-            <Alert variant="destructive">
-              <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={1.8} />
-              <AlertDescription>{state.error}</AlertDescription>
-            </Alert>
-          ) : null}
+      <CardContent className="space-y-5">
+        {errorText ? (
+          <Alert variant="destructive">
+            <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={1.8} />
+            <AlertDescription>{errorText}</AlertDescription>
+          </Alert>
+        ) : null}
 
+        {googleEnabled ? (
+          <div className="space-y-4">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleGoogle}
+              disabled={pending || googlePending}
+            >
+              {googlePending ? <Spinner /> : <GoogleIcon />}
+              Continue with Google
+            </Button>
+            <div className="flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+                or use email
+              </span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </div>
+        ) : null}
+
+        <form action={formAction} className="space-y-5">
           <FieldGroup className="gap-4">
             {mode === "sign-up" ? (
               <Field>
@@ -187,10 +249,10 @@ function AuthForm({ mode }: { mode: Mode }) {
   )
 }
 
-export function SignInForm() {
-  return <AuthForm mode="sign-in" />
+export function SignInForm({ googleEnabled }: { googleEnabled?: boolean }) {
+  return <AuthForm mode="sign-in" googleEnabled={googleEnabled} />
 }
 
-export function SignUpForm() {
-  return <AuthForm mode="sign-up" />
+export function SignUpForm({ googleEnabled }: { googleEnabled?: boolean }) {
+  return <AuthForm mode="sign-up" googleEnabled={googleEnabled} />
 }
