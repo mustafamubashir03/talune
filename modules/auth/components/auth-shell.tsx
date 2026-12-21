@@ -11,9 +11,9 @@ import {
 
 import { AmbientField } from "@/components/ambient-field"
 import {
-  AqorinMonogram,
-  AqorinWordmark,
-} from "@/components/brand/aqorin-logo"
+  TaviBookMonogram,
+  TaviBookWordmark,
+} from "@/components/brand/tavibook-logo"
 import { AuthThemeToggle } from "@/modules/auth/components/auth-theme-toggle"
 
 function SourceMotif() {
@@ -54,11 +54,11 @@ export default function AuthShell({ children }: { children: ReactNode }) {
 
       <header className="relative z-10 flex h-16 shrink-0 items-center justify-between px-5 sm:px-8">
         <div className="flex items-center gap-2.5">
-          <AqorinMonogram className="size-8" />
+          <TaviBookMonogram className="size-8" />
           <div className="grid">
-            <AqorinWordmark className="h-8 w-auto" />
+            <TaviBookWordmark className="h-8 w-auto" />
             <span className="text-[11px] text-muted-foreground">
-              Knowledge workspace
+              Knowledge companion
             </span>
           </div>
         </div>
@@ -75,7 +75,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
               Every source deserves a place to land.
             </h1>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Gather links and notes into workspaces you can return to. Aqorin
+              Gather links and notes into workspaces you can return to. TaviBook
               keeps everything together, so you can focus on the thinking.
             </p>
             <SourceMotif />

@@ -1,4 +1,6 @@
-# Talune — Deep Technical Documentation
+# TaviBook (formerly Talune) — Deep Technical Documentation
+
+> The product is now branded **TaviBook**. Internal identifiers, storage paths and the Pinecone index retain the Talune name for data compatibility.
 
 > AI-written reverse-engineering documentation produced from direct inspection of the repository implementation.  
 > All file paths are relative to the repository root (`G:\talune`). Line references are 1-based and were verified against the inspected source files.  

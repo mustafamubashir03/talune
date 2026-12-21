@@ -1,6 +1,6 @@
-# Aqorin
+# TaviBook
 
-Aqorin is a source-grounded research, learning and study workspace. Add documents, websites, lectures and notes, then turn them into grounded explanations, conversations and study artifacts.
+TaviBook is a source-grounded research, learning and study workspace. Add documents, websites, lectures and notes, then turn them into grounded explanations, conversations and study artifacts.
 
 ## Development
 
@@ -24,7 +24,7 @@ pnpm build
 
 ## Documentation
 
-- [Brand specification](docs/brand/aqorin-brand.md)
+- [Brand specification](docs/brand/tavibook-brand.md)
 - [Naming review](docs/brand/naming-review.md)
 - [Architecture audit](docs/architecture-audit.md)
 - [Deployment readiness](docs/deployment-readiness.md)

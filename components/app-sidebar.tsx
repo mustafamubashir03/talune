@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { HugeiconsIcon } from "@hugeicons/react"
 
-import { AqorinMonogram } from "@/components/brand/aqorin-logo"
+import { TaviBookMonogram } from "@/components/brand/tavibook-logo"
 import { workspaceNav } from "@/lib/navigation"
 import {
   Sidebar,
@@ -32,13 +32,13 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader className="gap-2 px-3 py-4 group-data-[collapsible=icon]:px-2">
         <div className="flex items-center gap-2.5">
-          <AqorinMonogram className="size-8 shrink-0" />
+          <TaviBookMonogram className="size-8 shrink-0" />
           <div className="grid min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
             <span className="font-heading text-sm font-semibold tracking-tight">
-              Aqorin
+              TaviBook
             </span>
             <span className="truncate text-[11px] text-muted-foreground">
-              Knowledge workspace
+              Knowledge companion
             </span>
           </div>
         </div>

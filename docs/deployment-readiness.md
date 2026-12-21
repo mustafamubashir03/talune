@@ -59,13 +59,13 @@ Verified from the local environment without printing credentials:
 
 ### Vercel project and resource configuration
 
-- Talune has its own Vercel project: **`talune`** (`prj_NJMpCZHNBH8A7X3rBfSeHMbKMslR`) in team `mustafa-mubashirs-projects`. It is separate from `coralframe`; the CoralFrame project was not modified.
+- TaviBook has its own Vercel project: **`tavibook`** (`prj_NJMpCZHNBH8A7X3rBfSeHMbKMslR`) in team `mustafa-mubashirs-projects`. It is separate from `coralframe`; the CoralFrame project was not modified.
 - GitHub repository `mustafamubashir03/talune` is connected, with production branch `main`. `vercel.json` enables automatic deployments only for `main` (`git.deploymentEnabled`), which avoids preview builds for other branches.
 - Framework preset is Next.js (corrected from the CLI-created default).
-- The Vercel project was **not renamed**: it remains `talune` to preserve its ID, history and configuration, while the application brand is **Aqorin**.
-- Temporary production hostname: `https://talune-ochre.vercel.app`. `talune.vercel.app` is owned by another account, and no canonical Aqorin domain has been purchased.
+- The Vercel project was renamed from `talune` to `tavibook`, preserving the same project ID, deployment history and environment variables. The application brand is **TaviBook**.
+- Production hostname: `https://tavibook.vercel.app` (verified). `talune-ochre.vercel.app` remains assigned temporarily and is removed after the new hostname is verified. `talune.vercel.app` is owned by another account, and no canonical TaviBook domain has been purchased.
 - `BETTER_AUTH_URL` is set to the temporary hostname for this deployment. It must change when a canonical domain is approved.
-- The Aqorin identity is integrated across the sidebar, auth screens, metadata, favicon and social image. The exact-name conflict with `@aqorin/cli` is recorded in `docs/brand/naming-review.md`.
+- The TaviBook identity is integrated across the sidebar, auth screens, metadata, favicon and social image. Naming findings are recorded in `docs/brand/naming-review.md`.
 - Functions run in one region, **`cle1` (us-east-2)**, matching the Neon database region.
 - One daily schedule (`17 3 * * *`) targets `/api/maintenance/daily`. The former 15-minute embedding schedule and hourly cleanup schedule were removed.
 - No analytics, Speed Insights, Marketplace databases, queues, workflows, or other Vercel services were added.
@@ -74,7 +74,7 @@ Verified from the local environment without printing credentials:
 ### Database
 
 - The `DATABASE_URL` in the local `.env` parses to a Neon pooled host (`*.neon.tech`) with `sslmode` and `channel_binding` set, in region `us-east-2`.
-- The same connection string is configured in the Talune Vercel project (value never printed).
+- The same connection string is configured in the TaviBook Vercel project (value never printed).
 - The production target was re-read from Vercel and matched the audited local value exactly: Neon `neondb`, region `us-east-2`.
 - A logical backup of all 13 tables / 40 rows was written outside the repository before migration.
 - `prisma migrate deploy` applied `20261221160000_storage_budget`. `_prisma_migrations` now records 12 migrations, and both ledger tables, indexes and constraints were verified.
@@ -102,14 +102,14 @@ Required or important:
 - `B2_ACCESS_KEY_ID`
 - `B2_SECRET_ACCESS_KEY`
 
-Configured in the Talune Vercel project's Production environment (encrypted, values never printed):
+Configured in the TaviBook Vercel project's Production environment (encrypted, values never printed):
 
 - `DATABASE_URL`, `BETTER_AUTH_SECRET`, `OPENROUTER_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`, `VOYAGE_API_KEY`, `EMBEDDING_MODEL_API_KEY`, `EMBEDDING_MODEL_END_POINT`, `FIRECRAWL_API_KEY`, `CRON_SECRET` (generated).
 - `B2_ENDPOINT`, `B2_REGION`, `B2_BUCKET`, `B2_ACCESS_KEY_ID`, `B2_SECRET_ACCESS_KEY` (verified byte-for-byte after upload).
 
 Still missing for a production deployment:
 
-- `BETTER_AUTH_URL` (set once the Talune production domain is established)
+- `BETTER_AUTH_URL` (currently `https://tavibook.vercel.app`; update if a canonical domain is approved)
 - optional `YOUTUBE_API_KEY`
 
 Optional storage names:
@@ -191,7 +191,7 @@ Provider decision is recorded: Backblaze B2, chosen for no-card signup and the f
 
 ### CORS and remaining account state
 
-- Bucket CORS is configured for `http://localhost:3000` and `https://talune-ochre.vercel.app` only: `PUT`, `GET`, `HEAD`; allowed headers `Content-Type`, `Range`; exposed `ETag`, `Content-Length`, `Content-Range`, `Accept-Ranges`, `Content-Type`; max age 3600. Readback matched, and real `OPTIONS` preflight returned 200 with the correct allow-origin for both origins.
+- Bucket CORS is configured for `http://localhost:3000`, `https://tavibook.vercel.app` and (until verification completes) `https://talune-ochre.vercel.app`: `PUT`, `GET`, `HEAD`; allowed headers `Content-Type`, `Range`; exposed `ETag`, `Content-Length`, `Content-Range`, `Accept-Ranges`, `Content-Type`; max age 3600. Readback matched, and real `OPTIONS` preflight returned 200 with the correct allow-origin for all three origins.
 - Optional: add a lifecycle rule deleting `uploads/` after one day as extra protection; the app already deletes consumed objects and cleans abandoned ones daily.
 - The budget ledger tables exist in production after the verified migration. Mocked tests cover the logic; a full app-level upload/usage test is still pending.
 
@@ -204,11 +204,11 @@ The budget ledger is covered by mocked tests and an in-memory store, and its tab
 - B2 storage operations and CORS preflight are live-verified. A full browser upload has not yet been exercised through the deployed app.
 - The `storage_budget` migration is applied and verified in production; a full budget reservation/release test through the app is still pending.
 - OCR runtime compatibility is verified only at build/import level locally; live Vercel smoke test is still required.
-- The canonical Aqorin domain is unresolved; `talune-ochre.vercel.app` is temporary.
+- The canonical TaviBook domain is unresolved; `tavibook.vercel.app` is the matching temporary host.
 
 ## Manual actions still required
 
-1. Approve a canonical Aqorin domain (and resolve the existing `@aqorin/cli` name conflict before public launch). `aqorin.app`, `.io`, `.dev` and `.co` were unregistered at review time; `aqorin.com` is registered. No domain has been purchased.
+1. Approve a canonical TaviBook domain. `tavibook.com`, `.app`, `.io`, `.dev` and `.co` were unregistered at review time. No domain has been purchased.
 2. Run the full app-level upload, completion, idempotency, usage, cleanup, and audio playback smoke tests after deployment. B2 storage-level integration and CORS preflight have already passed.
 3. Confirm OCR behavior on the deployed Linux runtime.
 4. Update `BETTER_AUTH_URL` and B2 CORS when a canonical domain replaces the temporary hostname.

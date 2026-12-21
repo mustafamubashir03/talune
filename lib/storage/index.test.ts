@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { shouldUseLocalStorage } from "./index"
 
+vi.mock("./b2", () => ({
+  B2StorageProvider: class {
+    id = "backblaze-b2"
+  },
+}))
+
 const emptyB2 = {
   B2_ENDPOINT: "",
   B2_REGION: "",

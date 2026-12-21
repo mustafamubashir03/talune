@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aqorin app icon">
-  <title>Aqorin app icon</title>
-  <rect width="64" height="64" fill="#F5F1E8"/>
-  <g transform="translate(8 8) scale(0.75)">
-    <path fill="#191713" fill-rule="evenodd" d="M32 4a28 28 0 1 0 0 56a28 28 0 1 0 0-56ZM32 10 12 48h9l4-8h14l4 8h9ZM32 22l-7 14h14Z"/>
-    <path fill="#191713" d="M42.5 40.5 57 55l-4.5 4.5L38 45Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TaviBook app icon">
+  <title>TaviBook app icon</title>
+  <rect width="64" height="64" fill="#F7F3EA"/>
+  <g transform="translate(6 6) scale(0.8125)">
+    <path fill="#17181A" fill-rule="evenodd" d="M14 6h36a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8ZM18 17h28v9H36v26l-4-5-4 5V26H18Z"/>
   </g>
 </svg>

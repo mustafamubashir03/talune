@@ -6,7 +6,7 @@ import {
  * Embedding provider configuration.
  *
  * Voyage AI free tier (current project constraint): 3 RPM / 10K TPM until a
- * payment method is added. Talune must not assume a paid account — defaults
+ * payment method is added. TaviBook must not assume a paid account — defaults
  * are therefore conservative and every limit is overridable via env so the
  * same code works once limits are raised.
  *

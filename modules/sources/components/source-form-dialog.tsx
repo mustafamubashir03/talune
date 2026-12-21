@@ -460,7 +460,7 @@ export function SourceFormDialog({
               </DialogTitle>
               <DialogDescription>
                 {source
-                  ? "Update the details Aqorin uses to recognize this source."
+                  ? "Update the details TaviBook uses to recognize this source."
                   : "Bring in files, a link, or text. It stays with this workspace."}
               </DialogDescription>
             </div>
@@ -863,7 +863,7 @@ export function SourceFormDialog({
                     )}
                     placeholder={
                       source && source.kind === "TEXT"
-                        ? "The text Aqorin can use from this source."
+                        ? "The text TaviBook can use from this source."
                         : "Text read from this source appears here."
                     }
                   />

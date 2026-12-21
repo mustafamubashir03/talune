@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 const siteUrl = process.env.BETTER_AUTH_URL?.trim() || "http://localhost:3000"
-const siteTitle = "Aqorin — Source-grounded research workspace"
+const siteTitle = "TaviBook — Source-grounded research workspace"
 const siteDescription =
-  "Turn documents, websites, lectures and notes into grounded explanations, conversations and study artifacts."
+  "A knowledge companion that turns documents, websites, lectures and notes into grounded explanations, conversations and study artifacts."
 
 function metadataBase() {
   try {
@@ -33,15 +33,15 @@ function metadataBase() {
 
 export const metadata: Metadata = {
   metadataBase: metadataBase(),
-  applicationName: "Aqorin",
+  applicationName: "TaviBook",
   title: {
     default: siteTitle,
-    template: "%s · Aqorin",
+    template: "%s · TaviBook",
   },
   description: siteDescription,
   openGraph: {
     type: "website",
-    siteName: "Aqorin",
+    siteName: "TaviBook",
     title: siteTitle,
     description: siteDescription,
   },
@@ -54,8 +54,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F1E8" },
-    { media: "(prefers-color-scheme: dark)", color: "#191713" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F3EA" },
+    { media: "(prefers-color-scheme: dark)", color: "#17181A" },
   ],
 }
 
