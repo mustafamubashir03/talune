@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest"
 
-import { invokeStructured } from "../structured"
+import { invokeStructured, StructuredOutputError } from "../structured"
 import { generateMindMapArtifact } from "./mind-map-generate"
 
 vi.mock("../structured", async (importOriginal) => {
@@ -51,10 +51,32 @@ describe("generateMindMapArtifact", () => {
     ])
     expect(mockInvoke).toHaveBeenCalledTimes(1)
     const options = mockInvoke.mock.calls[0]![2] as Record<string, unknown>
-    expect(options.maxTokens).toBe(5200)
+    expect(options.maxTokens).toBe(8000)
     expect(options.signal).toBe(controller.signal)
     expect(options.onDiagnostic).toBe(onDiagnostic)
     expect(options.schemaHint).toContain("centralTopic")
+  })
+
+  it("falls back to a minimal map after an unrecoverable structured failure", async () => {
+    mockInvoke
+      .mockRejectedValueOnce(
+        new StructuredOutputError("The model stopped at its output token limit.", {
+          code: "truncated",
+          attempts: 3,
+        })
+      )
+      .mockResolvedValueOnce(rawMap)
+
+    const result = await generateMindMapArtifact("context", labels, {
+      size: "detailed",
+    })
+
+    expect(mockInvoke).toHaveBeenCalledTimes(2)
+    const fallbackSystem = String(
+      (mockInvoke.mock.calls[1]![1] as Array<{ content: unknown }>)[0]!.content
+    )
+    expect(fallbackSystem).toContain("compact fallback")
+    expect(result.nodes.length).toBeGreaterThan(0)
   })
 
   it("bounds oversized context before handing it to the shared transport", async () => {
@@ -67,7 +89,7 @@ describe("generateMindMapArtifact", () => {
     const options = mockInvoke.mock.calls[0]![2] as Record<string, unknown>
     expect(humanText).not.toContain("END_MARKER")
     expect(humanText.endsWith("…")).toBe(true)
-    expect(options.maxTokens).toBe(2600)
+    expect(options.maxTokens).toBe(5000)
   })
 
   it("unwraps model envelopes through the shared structured normalizer", async () => {

@@ -98,19 +98,28 @@ describe("glossary normalization", () => {
     expect(diagnostics.some((message) => message.includes("keeping 12 recovered terms"))).toBe(true)
   })
 
-  it("dedupes chunks without padding the requested count", async () => {
+  it("dedupes chunks, tells the model what exists, and keeps partial results", async () => {
     const firstBatch = Array.from({ length: 12 }, (_, index) => term(`Term ${index + 1}`))
+    const diagnostics: string[] = []
 
     mockInvoke
       .mockResolvedValueOnce({ terms: firstBatch })
-      .mockResolvedValueOnce({ terms: [firstBatch[0]!, firstBatch[1]!] })
+      .mockResolvedValueOnce({ terms: [firstBatch[0]!] })
+      .mockResolvedValueOnce({ terms: [firstBatch[1]!] })
 
-    await expect(
-      generateGlossaryArtifact("context", labels, { itemCount: 13 })
-    ).rejects.toMatchObject({
-      code: "schema_mismatch",
-      message: expect.stringContaining("repeated existing glossary terms"),
-    })
+    const result = await generateGlossaryArtifact(
+      "context",
+      labels,
+      { itemCount: 13 },
+      { onDiagnostic: (diagnostic) => diagnostics.push(diagnostic.message) }
+    )
+
+    expect(result.terms).toHaveLength(12)
+    expect(diagnostics.some((message) => message.includes("12 of 13"))).toBe(true)
+    const secondSystem = messageText(
+      (mockInvoke.mock.calls[1]![1] as Array<{ content: unknown }>)[0]!
+    )
+    expect(secondSystem).toContain("already-collected terms")
   })
 
   it("threads signal and diagnostics into every structured call", async () => {

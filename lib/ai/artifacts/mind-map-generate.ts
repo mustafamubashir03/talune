@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages"
 
 import {
   invokeStructured,
+  StructuredOutputError,
   type StructuredAttemptDiagnostic,
 } from "../structured"
 import type { SourceLabel } from "./load-context"
@@ -101,24 +102,42 @@ export async function generateMindMapArtifact(
     ? `Focus especially on: ${options.focus.trim()}.`
     : ""
 
-  const result = await invokeStructured(
-    mindMapModelSchema(maxNodes),
-    [
-      new SystemMessage(
-        `${SYSTEM_PROMPT} ${sizeInstruction} ${focusInstruction} ` +
-          `Return exactly one JSON object with this shape and no prose: ${MIND_MAP_JSON_SHAPE} ` +
-          `Available source labels: ${availableRefs}.`
-      ),
-      new HumanMessage(`Source texts:\n${trimContext(context, maxContextChars)}`),
-    ],
-    {
-      maxTokens,
-      normalize: unwrapMindMapOutput,
-      schemaHint: MIND_MAP_JSON_SHAPE,
-      signal: options.signal,
-      onDiagnostic: options.onDiagnostic,
-    }
-  )
+  const generate = (nodeCap: number, brevity: string) =>
+    invokeStructured(
+      mindMapModelSchema(nodeCap),
+      [
+        new SystemMessage(
+          `${SYSTEM_PROMPT} ${sizeInstruction} ${focusInstruction} ${brevity} ` +
+            `Keep each description to one short sentence (25 words maximum), omit optional fields you do not need, and prefer fewer strong nodes over an exhaustive list. ` +
+            `Return exactly one JSON object with this shape and no prose: ${MIND_MAP_JSON_SHAPE} ` +
+            `Available source labels: ${availableRefs}.`
+        ),
+        new HumanMessage(`Source texts:\n${trimContext(context, maxContextChars)}`),
+      ],
+      {
+        maxTokens,
+        normalize: unwrapMindMapOutput,
+        schemaHint: MIND_MAP_JSON_SHAPE,
+        signal: options.signal,
+        onDiagnostic: options.onDiagnostic,
+      }
+    )
+
+  let result
+  try {
+    result = await generate(maxNodes, "")
+  } catch (error) {
+    const recoverable =
+      error instanceof StructuredOutputError &&
+      ["truncated", "schema_mismatch", "invalid_json"].includes(error.code)
+    if (!recoverable || maxNodes <= 12) throw error
+
+    // A small model can still produce a useful map if the ask is reduced.
+    result = await generate(
+      12,
+      "This is a compact fallback: at most 12 nodes, no cross-connection edges, and one short description per node."
+    )
+  }
 
   const normalized = normalizeMindMap(result, { maxNodes })
 

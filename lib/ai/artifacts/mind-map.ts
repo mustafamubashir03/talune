@@ -15,8 +15,8 @@ export const MIND_MAP_MAX_DEPTH = 4
 export const MIND_MAP_MAX_EDGES = 160
 export const MIND_MAP_MAX_SOURCE_REFS = 4
 /** Upper bound on model output for a single mind-map generation call. */
-export const MIND_MAP_MAX_TOKENS_COMPACT = 2600
-export const MIND_MAP_MAX_TOKENS_DETAILED = 5200
+export const MIND_MAP_MAX_TOKENS_COMPACT = 5000
+export const MIND_MAP_MAX_TOKENS_DETAILED = 8000
 /** Upper bound on source context fed to the model (chars). */
 export const MIND_MAP_MAX_CONTEXT_CHARS = 24_000
 /** Expansion sub-graph caps. */
@@ -111,10 +111,37 @@ export type MindMapSize = z.infer<typeof mindMapSizeSchema>
 export type ResolvedMindMapNode = z.infer<typeof resolvedMindMapNodeSchema>
 export type MindMapArtifact = z.infer<typeof mindMapArtifactSchema>
 
-/** Structured-output schema handed to the model; tighter caps than persistence. */
+/**
+ * Structured-output schema handed to the model. Deliberately leaner than the
+ * persisted artifact: optional layout/provenance fields only bloat the tool
+ * schema and push a small model into truncation.
+ */
+export const mindMapModelNodeSchema = mindMapNodeSchema
+  .pick({
+    id: true,
+    label: true,
+    kind: true,
+    description: true,
+    sourceRefs: true,
+    parentId: true,
+  })
+  .extend({ description: z.string().max(240).optional() })
+
+export const mindMapModelEdgeSchema = mindMapEdgeSchema.pick({
+  id: true,
+  source: true,
+  target: true,
+  label: true,
+  kind: true,
+})
+
 export function mindMapModelSchema(maxNodes: number) {
-  return mindMapGenerationSchema.extend({
-    nodes: z.array(mindMapNodeSchema).min(1).max(maxNodes),
+  return z.object({
+    centralTopic: z.string().min(1).max(120),
+    title: z.string().max(120).optional(),
+    summary: z.string().max(300).optional(),
+    nodes: z.array(mindMapModelNodeSchema).min(1).max(maxNodes),
+    edges: z.array(mindMapModelEdgeSchema).max(40).default([]),
   })
 }
 

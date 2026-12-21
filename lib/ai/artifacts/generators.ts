@@ -473,13 +473,17 @@ function glossaryShape(count: number) {
   return `${artifactJsonShapes.GLOSSARY} // up to ${count} grounded terms`
 }
 
-function glossaryPrompt(count: number) {
+function glossaryPrompt(count: number, existingTerms: string[] = []) {
+  const already = existingTerms.length
+    ? `Do not repeat any of these already-collected terms: ${existingTerms.slice(-40).join(", ")}.`
+    : ""
   return [
     `Create up to ${count} glossary terms from the sources. Start with core concepts, then supporting terms.`,
     "Each term needs a term, an accurate definition, and one sourceRefs label.",
     "Add a contextualExplanation when it clarifies meaning, examples only where useful, closely relatedTerms, and importance (core, supporting, or advanced).",
+    already,
     "Do not invent terms or include sources that were not provided.",
-  ].join(" ")
+  ].filter(Boolean).join(" ")
 }
 
 function reportGlossaryRecovery(
@@ -509,7 +513,8 @@ async function generateGlossaryBatch(
   sourceLabels: SourceLabel[],
   options: GenerationOptions,
   invocation: ArtifactInvocation,
-  count?: number
+  count?: number,
+  existingTerms: string[] = []
 ): Promise<GlossaryArtifactContent> {
   let recovery: ReturnType<typeof normalizeGlossaryOutput> | undefined
 
@@ -517,7 +522,7 @@ async function generateGlossaryBatch(
     "GLOSSARY",
     glossaryArtifactSchemaFor(1, count),
     count
-      ? glossaryPrompt(count)
+      ? glossaryPrompt(count, existingTerms)
       : "Create a glossary of the important terms and definitions found in the sources. Order core concepts first. Do not invent terms that are not supported by the text.",
     context,
     sourceLabels,
@@ -545,6 +550,7 @@ async function generateCountedGlossary(
   const terms: GlossaryArtifactContent["terms"] = []
   const seen = new Set<string>()
   const maxRounds = Math.ceil(target / GLOSSARY_COUNT.chunkSize) * 2 + 1
+  let emptyRounds = 0
 
   for (let round = 0; round < maxRounds && terms.length < target; round += 1) {
     if (invocation.signal?.aborted) throw new Error("Generation aborted")
@@ -557,7 +563,8 @@ async function generateCountedGlossary(
         sourceLabels,
         options,
         invocation,
-        batchCount
+        batchCount,
+        terms.map((term) => term.term)
       )
     } catch (error) {
       // Earlier chunks are still useful. Keep them and spend another bounded
@@ -585,18 +592,29 @@ async function generateCountedGlossary(
     }
     invocation.onProgress?.(terms.length, target)
     if (added === 0 && terms.length < target) {
-      throw new StructuredOutputError(
-        `The model repeated existing glossary terms and produced no new terms after ${round + 1} chunks.`,
-        { code: "schema_mismatch", attempts: round + 1 }
-      )
+      emptyRounds += 1
+      if (emptyRounds >= 2) break
+    } else {
+      emptyRounds = 0
     }
   }
 
   if (terms.length < target) {
-    throw new StructuredOutputError(
-      `Only ${terms.length} of ${target} requested glossary terms were unique after bounded retries.`,
-      { code: "budget_exhausted", attempts: maxRounds }
-    )
+    if (terms.length === 0) {
+      throw new StructuredOutputError(
+        `No unique glossary terms were generated after ${maxRounds} bounded rounds.`,
+        { code: "budget_exhausted", attempts: maxRounds }
+      )
+    }
+    // Partial glossaries are still useful; report the shortfall instead of
+    // discarding everything the model produced.
+    invocation.onDiagnostic?.({
+      attempt: maxRounds,
+      code: "budget_exhausted",
+      message: `Glossary stopped at ${terms.length} of ${target} requested terms after bounded retries.`,
+      strategy: "tool",
+      failureStage: "validation",
+    })
   }
   return { terms }
 }
