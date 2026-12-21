@@ -99,9 +99,8 @@ it("dumps app-exact chunks for the golden dataset", async () => {
   )
 
   // --- Source 3: real test-user source already in this app (Postgres + Pinecone) ---
-  const dbUrl =
-    process.env.DATABASE_URL ??
-    "postgresql://neondb_owner:npg_AW8hVIKuei7F@ep-aged-tree-bdrp2iwg-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required for the golden eval source dump")
+  const dbUrl = process.env.DATABASE_URL
   const client = new Client({ connectionString: dbUrl })
   await client.connect()
   const res = await client.query(

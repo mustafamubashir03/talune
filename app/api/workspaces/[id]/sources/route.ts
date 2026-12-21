@@ -9,6 +9,8 @@ import { createSourceSchema } from "@/modules/sources/schema"
 import { createSource, listSources, sourceErrorMessage } from "@/modules/sources/service"
 import { getOwnedWorkspace } from "@/modules/workspaces/service"
 
+export const maxDuration = 300
+
 type Context = RouteContext<"/api/workspaces/[id]/sources">
 
 export async function GET(_request: Request, context: Context) {

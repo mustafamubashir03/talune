@@ -14,6 +14,8 @@ import {
 import { serializeArtifact } from "@/modules/artifacts/service"
 import { getOwnedWorkspace, getReadySourceIds } from "@/modules/workspaces/service"
 
+export const maxDuration = 300
+
 type Context = { params: Promise<{ id: string }> }
 
 const bodySchema = z.object({

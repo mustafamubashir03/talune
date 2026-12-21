@@ -10,6 +10,8 @@ import {
 import { ingestUploadedFiles } from "@/modules/sources/service"
 import { getOwnedWorkspace } from "@/modules/workspaces/service"
 
+export const maxDuration = 300
+
 type Context = RouteContext<"/api/workspaces/[id]/sources/upload">
 
 export async function POST(request: Request, context: Context) {

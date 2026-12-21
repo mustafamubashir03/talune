@@ -8,6 +8,8 @@ import { parseJsonBody } from "@/lib/api/request"
 import { apiSuccess } from "@/lib/api/responses"
 import { ndjsonResponse } from "@/lib/api/stream"
 import type { ChatStreamEvent } from "@/lib/chat-types"
+
+export const maxDuration = 300
 import {
   clearConversationMessages,
   createChatMessage,

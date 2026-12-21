@@ -19,6 +19,8 @@ import {
 import { findOwnedArtifact, serializeArtifact, updateArtifact } from "@/modules/artifacts/service"
 import { getOwnedWorkspace } from "@/modules/workspaces/service"
 
+export const maxDuration = 300
+
 type Context = { params: Promise<{ id: string; artifactId: string }> }
 
 const bodySchema = z.object({ nodeId: z.string().trim().min(1).max(64) })

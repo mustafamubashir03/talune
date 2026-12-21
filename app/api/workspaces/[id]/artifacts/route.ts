@@ -18,6 +18,8 @@ import {
   notFoundResponse,
   unauthorizedResponse,
 } from "@/modules/auth/actions"
+
+export const maxDuration = 300
 import {
   artifactRequestSchema,
   generationOptionsFor,

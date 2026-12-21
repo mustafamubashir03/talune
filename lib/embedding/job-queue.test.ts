@@ -210,6 +210,7 @@ describe("EmbeddingJobQueue worker", () => {
     )
     mocks.splitWebsiteSectionsIntoChunks.mockResolvedValue([])
     mocks.embeddingJob.findMany.mockResolvedValue([])
+    mocks.embeddingJob.findUnique.mockResolvedValue({ id: "job-1", status: "RUNNING" })
     mocks.embeddingJob.update.mockResolvedValue({})
     mocks.embeddingJob.updateMany.mockResolvedValue({ count: 1 })
     mocks.source.findUnique.mockImplementation(() => Promise.resolve(makeSource()))
@@ -448,5 +449,58 @@ describe("EmbeddingJobQueue worker", () => {
     } finally {
       queue.stop()
     }
+  })
+
+  it("drains at most one due job per invocation with an atomic claim", async () => {
+    mocks.embeddingJob.findMany.mockResolvedValue([
+      makeJob({ status: "PENDING", startedAt: null }),
+      makeJob({ id: "job-2", sourceId: "src-2", status: "PENDING", startedAt: null }),
+    ])
+    mocks.embeddingJob.updateMany.mockResolvedValue({ count: 1 })
+    const queue = new EmbeddingJobQueue()
+
+    const result = await queue.drain({ maxJobs: 1 })
+
+    expect(result).toEqual({ claimed: 1, completed: 1, failed: 0, rateLimited: 0, cancelled: 0 })
+    expect(mocks.embeddingJob.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: "job-1", status: "PENDING" }),
+        data: expect.objectContaining({ status: "RUNNING" }),
+      })
+    )
+    expect(mocks.embedBatch).toHaveBeenCalledTimes(3)
+  })
+
+  it("reclaims stale RUNNING leases before scanning for work", async () => {
+    mocks.embeddingJob.findMany.mockResolvedValue([])
+    const queue = new EmbeddingJobQueue()
+
+    await queue.drain()
+
+    expect(mocks.embeddingJob.updateMany).toHaveBeenCalledWith({
+      where: { status: "RUNNING", startedAt: { lte: expect.any(Date) } },
+      data: { status: "PENDING" },
+    })
+  })
+
+  it("skips a candidate already claimed by another invocation", async () => {
+    mocks.embeddingJob.findMany.mockResolvedValue([
+      makeJob({ status: "PENDING", startedAt: null }),
+      makeJob({ id: "job-2", sourceId: "src-2", status: "PENDING", startedAt: null }),
+    ])
+    mocks.embeddingJob.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValue({ count: 1 })
+    const queue = new EmbeddingJobQueue()
+
+    const result = await queue.drain({ maxJobs: 1 })
+
+    expect(result.claimed).toBe(1)
+    expect(mocks.embeddingJob.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: "job-2", status: "PENDING" }),
+      })
+    )
   })
 })

@@ -43,9 +43,29 @@ import { EmbeddingService, PermanentEmbeddingError, TransientEmbeddingError, Abo
 import { planBatches } from "./batch"
 import { embeddingConfig } from "./config"
 
-const POLL_INTERVAL_MS = 1000
 const FETCH_IDS_PER_REQUEST = 100
 const DEFAULT_BACKOFF_MS = 30_000
+
+/** Bounded draining: one invocation never runs an infinite worker loop. */
+const CLAIM_SCAN_LIMIT = 20
+const STALE_LEASE_MS = 15 * 60_000
+const DEFAULT_DRAIN_MAX_JOBS = 1
+const DEFAULT_DRAIN_MAX_WALL_MS = 240_000
+
+export type EmbeddingDrainOptions = {
+  /** Maximum jobs claimed by this invocation. Capped by embedding concurrency and 8. */
+  maxJobs?: number
+  /** Hard wall-clock ceiling for this invocation. */
+  maxWallMs?: number
+}
+
+export type EmbeddingDrainResult = {
+  claimed: number
+  completed: number
+  failed: number
+  rateLimited: number
+  cancelled: number
+}
 
 /** Source-facing explanation shown after an explicit cancellation. */
 export const CANCELLED_SOURCE_MESSAGE =
@@ -87,64 +107,63 @@ export type JobInfo = {
 }
 
 export class EmbeddingJobQueue {
-    private workerStarted = false
-    private stopped = false
-    private running = new Set<string>()
-    private abortControllers = new Map<string, AbortController>()
-    /** Cancellation is remembered so a claimed-but-not-yet-started job cannot run. */
-    private cancelledSources = new Set<string>()
-    private pollTimer: ReturnType<typeof setInterval> | null = null
-    private wakeTimer: ReturnType<typeof setTimeout> | null = null
+    private readonly running = new Set<string>()
+    private readonly abortControllers = new Map<string, AbortController>()
 
-    ensureStarted() {
-        if (this.workerStarted) return
-        this.workerStarted = true
-        this.stopped = false
+    /**
+     * Bounded, stateless drain. A scheduled invocation claims a small number of
+     * jobs, processes them, and exits. Durable state lives in `embedding_job`;
+     * no timer or process-local worker loop survives between invocations.
+     */
+    async drain(options: EmbeddingDrainOptions = {}): Promise<EmbeddingDrainResult> {
+        const config = embeddingConfig()
+        const maxJobs = Math.min(
+            Math.max(1, options.maxJobs ?? DEFAULT_DRAIN_MAX_JOBS),
+            Math.max(1, config.maxConcurrency),
+            8
+        )
+        const deadline = Date.now() + Math.max(1_000, options.maxWallMs ?? DEFAULT_DRAIN_MAX_WALL_MS)
+        const result: EmbeddingDrainResult = {
+            claimed: 0,
+            completed: 0,
+            failed: 0,
+            rateLimited: 0,
+            cancelled: 0,
+        }
 
-        // Jobs left RUNNING after a crash/restart are safe to resume: each run
-        // skips vectors that already exist in Pinecone.
-        void prisma.embeddingJob.updateMany({
-            where: { status: JobStatus.RUNNING },
+        while (result.claimed < maxJobs && Date.now() < deadline) {
+            const job = await this.claimNextJob()
+            if (!job) break
+            result.claimed += 1
+            const status = await this.runJob(job)
+            if (status === JobStatus.COMPLETED) result.completed += 1
+            else if (status === JobStatus.FAILED) result.failed += 1
+            else if (status === JobStatus.RATE_LIMITED) result.rateLimited += 1
+            else if (status === JobStatus.CANCELLED) result.cancelled += 1
+        }
+        return result
+    }
+
+    /** Abort any job running in this process. Persisted state remains authoritative. */
+    stop() {
+        for (const controller of this.abortControllers.values()) controller.abort()
+    }
+
+    /**
+     * Atomically claim one due job. `startedAt` doubles as a lease timestamp;
+     * jobs whose lease expired are reclaimed before scanning. The conditional
+     * `updateMany` is the lock: concurrent invocations cannot claim the same row.
+     */
+    private async claimNextJob(): Promise<JobRow | null> {
+        const now = new Date()
+        const staleBefore = new Date(now.getTime() - STALE_LEASE_MS)
+
+        await prisma.embeddingJob.updateMany({
+            where: { status: JobStatus.RUNNING, startedAt: { lte: staleBefore } },
             data: { status: JobStatus.PENDING },
         })
 
-        void this.processLoop()
-        this.pollTimer = setInterval(() => void this.processTick(), POLL_INTERVAL_MS)
-        // Refine interval if the host supports it.
-        if (this.pollTimer?.unref) this.pollTimer.unref()
-    }
-
-    stop() {
-        this.stopped = true
-        if (this.pollTimer) {
-            clearInterval(this.pollTimer)
-            this.pollTimer = null
-        }
-        if (this.wakeTimer) {
-            clearTimeout(this.wakeTimer)
-            this.wakeTimer = null
-        }
-    }
-
-    private async processTick() {
-        if (this.stopped) return
-        if (this.running.size >= Math.max(1, embeddingConfig().maxConcurrency)) return
-        const job = await this.nextJob()
-        if (job) void this.runJob(job)
-    }
-
-    private async processLoop() {
-        while (!this.stopped) {
-            await this.processTick()
-            if (this.stopped) break
-            await this.sleep(POLL_INTERVAL_MS)
-        }
-    }
-
-    /** Pick the oldest due job that isn't already being processed. */
-    private async nextJob(): Promise<JobRow | null> {
-        const now = new Date()
-        const rows = await prisma.embeddingJob.findMany({
+        const candidates = await prisma.embeddingJob.findMany({
             where: {
                 OR: [
                     { status: JobStatus.PENDING },
@@ -152,17 +171,32 @@ export class EmbeddingJobQueue {
                 ],
             },
             orderBy: { createdAt: "asc" },
-            take: 10,
+            take: CLAIM_SCAN_LIMIT,
         })
-        const candidate = rows.find((row) => !this.running.has(row.sourceId))
-        if (!candidate || this.cancelledSources.has(candidate.sourceId)) return null
 
-        this.running.add(candidate.sourceId)
-        await prisma.embeddingJob.update({
-            where: { id: candidate.id },
-            data: { status: JobStatus.RUNNING, startedAt: now },
-        })
-        return { ...candidate, status: JobStatus.RUNNING, startedAt: now }
+        for (const candidate of candidates) {
+            if (this.running.has(candidate.sourceId)) continue
+
+            const claimed = candidate.status === JobStatus.RATE_LIMITED
+                ? await prisma.embeddingJob.updateMany({
+                    where: {
+                        id: candidate.id,
+                        status: JobStatus.RATE_LIMITED,
+                        retryAfter: { lte: now },
+                    },
+                    data: { status: JobStatus.RUNNING, startedAt: now },
+                })
+                : await prisma.embeddingJob.updateMany({
+                    where: { id: candidate.id, status: JobStatus.PENDING },
+                    data: { status: JobStatus.RUNNING, startedAt: now },
+                })
+
+            if (claimed.count === 1) {
+                this.running.add(candidate.sourceId)
+                return { ...candidate, status: JobStatus.RUNNING, startedAt: now }
+            }
+        }
+        return null
     }
 
     /**
@@ -178,9 +212,7 @@ export class EmbeddingJobQueue {
         sourceId: string
         force?: boolean
     }): Promise<JobInfo> {
-        this.ensureStarted()
         const { workspaceId, sourceId, force = false } = input
-        this.cancelledSources.delete(sourceId)
 
         // `force` still has to find the old row: `sourceId` is unique, so
         // creating a replacement before deleting it fails with a constraint.
@@ -226,7 +258,6 @@ export class EmbeddingJobQueue {
      * Partial vectors are kept; retrying resumes from the next missing chunk.
      */
     async cancel(sourceId: string): Promise<boolean> {
-        this.cancelledSources.add(sourceId)
         this.abortControllers.get(sourceId)?.abort()
 
         const job = await prisma.embeddingJob.findUnique({
@@ -298,12 +329,12 @@ export class EmbeddingJobQueue {
     }
 
     /** Main job execution: embed missing chunks in bounded batches, persist per batch. */
-    private async runJob(job: JobRow) {
+    private async runJob(job: JobRow): Promise<JobStatus> {
         const controller = new AbortController()
         this.abortControllers.set(job.sourceId, controller)
 
         try {
-            if (isCancelled(controller, this.cancelledSources, job.sourceId)) {
+            if (await this.isCancelled(controller, job.id)) {
                 throw new AbortEmbeddingError()
             }
 
@@ -365,7 +396,7 @@ export class EmbeddingJobQueue {
 
                 let offset = 0
                 for (const planned of plan.batches) {
-                    if (isCancelled(controller, this.cancelledSources, job.sourceId)) {
+                    if (await this.isCancelled(controller, job.id)) {
                         throw new AbortEmbeddingError()
                     }
 
@@ -402,7 +433,7 @@ export class EmbeddingJobQueue {
                 }
             }
 
-            if (isCancelled(controller, this.cancelledSources, job.sourceId)) {
+            if (await this.isCancelled(controller, job.id)) {
                 throw new AbortEmbeddingError()
             }
 
@@ -411,6 +442,7 @@ export class EmbeddingJobQueue {
                 data: {
                     status: JobStatus.COMPLETED,
                     completedChunks: chunks.length,
+                    retryAfter: null,
                     completedAt: new Date(),
                 },
             })
@@ -418,11 +450,12 @@ export class EmbeddingJobQueue {
                 where: { id: source.id },
                 data: { status: SourceStatus.READY, errorMessage: null },
             })
+            return JobStatus.COMPLETED
         } catch (error) {
             const aborted =
                 error instanceof AbortEmbeddingError ||
                 controller.signal.aborted ||
-                this.cancelledSources.has(job.sourceId)
+                (await this.isCancelled(controller, job.id))
 
             if (aborted) {
                 await prisma.embeddingJob.update({
@@ -439,7 +472,7 @@ export class EmbeddingJobQueue {
                         errorMessage: CANCELLED_SOURCE_MESSAGE,
                     },
                 })
-                return
+                return JobStatus.CANCELLED
             }
 
             if (error instanceof PermanentEmbeddingError) {
@@ -451,7 +484,7 @@ export class EmbeddingJobQueue {
                     where: { id: job.sourceId },
                     data: { status: SourceStatus.FAILED, errorMessage: error.message },
                 })
-                return
+                return JobStatus.FAILED
             }
 
             // Transient: rate limit exhausted, temporary 5xx, network error,
@@ -478,6 +511,7 @@ export class EmbeddingJobQueue {
                     errorMessage: "Indexing is waiting for embedding capacity and will resume automatically.",
                 },
             })
+            return JobStatus.RATE_LIMITED
         } finally {
             this.running.delete(job.sourceId)
             this.abortControllers.delete(job.sourceId)
@@ -587,22 +621,19 @@ export class EmbeddingJobQueue {
         return existing
     }
 
-    private sleep(ms: number): Promise<void> {
-        return new Promise((resolve) => {
-            this.wakeTimer = setTimeout(() => {
-                this.wakeTimer = null
-                resolve()
-            }, ms)
+    /** Persisted cancellation wins across invocations and instances. */
+    private async isCancelled(controller: AbortController, jobId: string): Promise<boolean> {
+        if (controller.signal.aborted) return true
+        const job = await prisma.embeddingJob.findUnique({
+            where: { id: jobId },
+            select: { status: true },
         })
+        return !job || job.status === JobStatus.CANCELLED
     }
 }
 
-function isCancelled(
-    controller: AbortController,
-    cancelledSources: Set<string>,
-    sourceId: string
-): boolean {
-    return controller.signal.aborted || cancelledSources.has(sourceId)
+export async function drainEmbeddingJobs(options: EmbeddingDrainOptions = {}) {
+    return embeddingJobQueue.drain(options)
 }
 
 export const embeddingJobQueue = new EmbeddingJobQueue()
